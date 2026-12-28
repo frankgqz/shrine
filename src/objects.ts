@@ -506,9 +506,9 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
 
   // ============ DIGITAL PIANO — thin metal, full keys, close to the window ============
   const piano = new THREE.Group();
-  const pianoBlack = new THREE.MeshStandardMaterial({ color: "#17161a", roughness: 0.32, metalness: 0.25 });
+  const pianoBlack = new THREE.MeshStandardMaterial({ color: "#17161a", roughness: 0.32, metalness: 0.25, envMapIntensity: 1.6 });
   const pianoTrim = new THREE.MeshStandardMaterial({ color: "#2a282e", roughness: 0.45 });
-  const pianoSilver = new THREE.MeshStandardMaterial({ color: "#8a8a92", roughness: 0.35, metalness: 0.6 });
+  const pianoSilver = new THREE.MeshStandardMaterial({ color: "#8a8a92", roughness: 0.35, metalness: 0.6, envMapIntensity: 1.5 });
   for (const sx2 of [-0.58, 0.58]) {
     const topBar = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.36, 12), pianoTrim, sx2, 0.62, -0.13); // the top of the Z, toward the window
     topBar.rotation.x = Math.PI / 2;
@@ -1166,6 +1166,25 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   matRollCyl.rotation.x = Math.PI / 2;
   matRollCyl.scale.setScalar(0.015);
   scene.add(matRollCyl);
+
+  // ---- contact shadows (depth pass 2026-12-28): soft dark discs under the
+// heavy pieces so they sit instead of float. Geometry, not textures (the
+// alpha-puff lesson). Anchored near each piece's footprint; floor y = 0.035.
+const contactMat = new THREE.MeshBasicMaterial({
+  color: "#241c14", transparent: true, opacity: 0.28, depthWrite: false,
+});
+function contactDisc(x: number, z: number, rx: number, rz: number): void {
+  const d = new THREE.Mesh(new THREE.CircleGeometry(1, 28), contactMat);
+  d.rotation.x = -Math.PI / 2;
+  d.position.set(x, 0.045, z);
+  d.scale.set(rx, rz, 1);
+  scene.add(d);
+}
+contactDisc(-6.2, -7.2, 1.7, 1.0);   // piano
+contactDisc(9.5, -4.5, 1.3, 0.75);   // bookshelf
+contactDisc(4.3, 2.6, 3.2, 2.6);     // L-couch run
+contactDisc(-8.8, 4.6, 1.9, 4.6);    // desk
+contactDisc(-5.55, 4.6, 1.1, 1.1);   // chair
 
   return { fire, lamp: lampLight, fireCone, water, glassPanels, floorLights, wisps, screenCloth, lensGlow, floatRocks, portalVeils, lightRay, ventFins, monScreens, steamBeams, waterWheel, lampFlame: wickFlame, lampGlow: wickGlow, heatMotes, yogaMat, matRollCyl, cupWater, bagPaddle, bagBall };
 }

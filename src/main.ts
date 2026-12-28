@@ -388,6 +388,7 @@ function animate(): void {
   lights.sun.intensity = 2.6 * (1 - nightMix * 0.88);
   lights.hemi.intensity = 0.85 - 0.62 * nightMix;
   lights.bounce.intensity = 0.22 - 0.12 * nightMix;
+  lights.rim.intensity = 0.7 - 0.35 * nightMix;
   renderer.toneMappingExposure = 1.12 - 0.26 * nightMix;
   scene.background = nightMix > 0.5 ? darkSky : daySky;
   scene.environment = nightMix > 0.5 ? nightEnv : dayEnv;

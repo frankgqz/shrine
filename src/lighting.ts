@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 // Sun (fire, into the distance) + warm interior bounce.
 
-export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; bounce: THREE.AmbientLight } {
+export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; bounce: THREE.AmbientLight; rim: THREE.DirectionalLight } {
   const hemi = new THREE.HemisphereLight("#bfe0f2", "#6b5138", 0.85);
   scene.add(hemi);
 
@@ -31,5 +31,11 @@ export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; 
   const bounce = new THREE.AmbientLight("#e8c9a2", 0.22);
   scene.add(bounce);
 
-  return { sun, hemi, bounce };
+  // rim/kicker — a cool edge light from the balcony side, opposite the sun's
+  // warm side. Separates objects from the distance (depth pass 2026-12-28).
+  const rim = new THREE.DirectionalLight("#b9d4ff", 0.7);
+  rim.position.set(-24, 18, -36);
+  scene.add(rim);
+
+  return { sun, hemi, bounce, rim };
 }
