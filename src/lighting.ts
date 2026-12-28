@@ -16,7 +16,8 @@ export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; 
   sun.shadow.camera.right = 32;
   sun.shadow.camera.top = 32;
   sun.shadow.camera.bottom = -32;
-  sun.shadow.bias = -0.0004;
+  sun.shadow.bias = -0.0001;
+  sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
   // the visible sun — a soft disc low over the lake

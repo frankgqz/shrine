@@ -328,6 +328,14 @@ let night = false;
 let nightMix = 0;
 const daySky = skyTexture();
 const darkSky = nightSkyTexture();
+// IBL (academy lighting import): the sky gradients double as environment
+// maps — every PBR material gets ambient light + reflections from them.
+const dayEnv = skyTexture();
+dayEnv.mapping = THREE.EquirectangularReflectionMapping;
+const nightEnv = nightSkyTexture();
+nightEnv.mapping = THREE.EquirectangularReflectionMapping;
+scene.environment = dayEnv;
+scene.environmentIntensity = 0.4;
 const dayHorizon = new THREE.Color("#f6e2c2");
 const nightHorizon = new THREE.Color("#22304f");
 // ---- the projector's little world: an animated landscape canvas ----
@@ -382,6 +390,8 @@ function animate(): void {
   lights.bounce.intensity = 0.22 - 0.12 * nightMix;
   renderer.toneMappingExposure = 1.12 - 0.26 * nightMix;
   scene.background = nightMix > 0.5 ? darkSky : daySky;
+  scene.environment = nightMix > 0.5 ? nightEnv : dayEnv;
+  scene.environmentIntensity = 0.4 * (1 - 0.55 * nightMix);
   (scene.fog as THREE.Fog).color.lerpColors(dayHorizon, nightHorizon, nightMix);
   const ventColor = ventMode === 1 ? "#ff6a4a" : "#6ab8ff";
   const ventOn = ventMode > 0;
