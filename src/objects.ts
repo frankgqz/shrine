@@ -54,6 +54,9 @@ export interface SceneObjects {
   yogaMat: THREE.Mesh;
   matRollCyl: THREE.Mesh;
   cupWater: THREE.Mesh;
+  monGlow: THREE.PointLight;
+  portalGlow: THREE.PointLight;
+  ustLight: THREE.PointLight;
 }
 
 export function buildObjects(scene: THREE.Scene): SceneObjects {
@@ -1186,5 +1189,17 @@ contactDisc(4.3, 2.6, 3.2, 2.6);     // L-couch run
 contactDisc(-8.8, 4.6, 1.9, 4.6);    // desk
 contactDisc(-5.55, 4.6, 1.1, 1.1);   // chair
 
-  return { fire, lamp: lampLight, fireCone, water, glassPanels, floorLights, wisps, screenCloth, lensGlow, floatRocks, portalVeils, lightRay, ventFins, monScreens, steamBeams, waterWheel, lampFlame: wickFlame, lampGlow: wickGlow, heatMotes, yogaMat, matRollCyl, cupWater, bagPaddle, bagBall };
+  // ---- practical lights (B pass 2026-12-28): sources that glow now actually
+// light. Screens steady, portal breathes, UST rides projectorOn in main.ts.
+const monGlow = new THREE.PointLight("#8fc4ff", 1.1, 7, 2);
+const portalGlow = new THREE.PointLight("#a58bff", 0.9, 6, 2);
+const ustLight = new THREE.PointLight("#cfe4ff", 0, 6, 2);
+monGlow.position.set(-8.3, 4.7, 4.7); // just in front of the twin screens
+scene.add(monGlow);
+portalGlow.position.set(9.1, 3.2, -4.9); // just out of the shelf bay
+scene.add(portalGlow);
+ustLight.position.set(-8.8, 0.95, -3.8); // at the lens mouth
+scene.add(ustLight);
+
+  return { fire, lamp: lampLight, fireCone, water, glassPanels, floorLights, wisps, screenCloth, lensGlow, floatRocks, portalVeils, lightRay, ventFins, monScreens, steamBeams, waterWheel, lampFlame: wickFlame, lampGlow: wickGlow, heatMotes, yogaMat, matRollCyl, cupWater, bagPaddle, bagBall, monGlow, portalGlow, ustLight };
 }

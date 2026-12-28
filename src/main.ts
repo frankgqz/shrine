@@ -582,6 +582,10 @@ function animate(): void {
 
   const lens = objects.lensGlow.material as THREE.MeshStandardMaterial;
   lens.emissiveIntensity += ((projectorOn ? 2.2 : 0.05) - lens.emissiveIntensity) * 0.08;
+  // practicals (B pass): screens steady w/ night lift, portal breathes, UST rides on/off
+  objects.monGlow.intensity = 1.1 + nightMix * 0.9;
+  objects.portalGlow.intensity = 0.9 + Math.sin(t * 1.1) * 0.25 + nightMix * 0.5;
+  objects.ustLight.intensity += ((projectorOn ? 1.6 : 0) - objects.ustLight.intensity) * 0.08;
 
   const flicker = 0.82 + Math.sin(t * 9.3) * 0.09 + Math.sin(t * 23.7) * 0.06;
   objects.fire.intensity = 22 * flicker * warmth;
