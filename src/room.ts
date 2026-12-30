@@ -104,8 +104,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     m.receiveShadow = true;
     return m;
   };
-  scene.add(makeTerrain(21, 9.2, 0, -13.0, 1.3));         // the balcony plateau (outside the glass line)
-  scene.add(makeTerrain(7.2, 8.2, -7.05, -11.4, 2.7));   // the slot-9 shelf (smaller, bites at the fall)
+  scene.add(makeTerrain(16, 9.2, 2.5, -13.0, 1.3));       // the balcony plateau (stops at the canyon — no lid, Frank 2026-12-31)
+  scene.add(makeTerrain(7.2, 2.6, -7.05, -9.5, 2.7));    // the slot-9 shelf (ends at the canyon lip)
   scene.add(makeTerrain(14.2, 5.4, 3.6, -12.6, 4.1));    // the 7-8 shelf (ends short of the rail)
 
   // the cliff face under the left-back cut, and under the balcony generally
@@ -362,13 +362,13 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   for (let i = 0; i < 9; i++) {
     const moss = leafyBlob(0.38 + Math.random() * 0.4, new THREE.MeshStandardMaterial({ color: i % 2 ? "#5e6b3c" : "#556434", map: leafTexture(), roughness: 1 }));
     moss.scale.y = 0.2 + Math.random() * 0.12;
-    moss.position.set(-10 + Math.random() * 3.2, 0.12, -8.75 - Math.random() * 2.0);
+    moss.position.set(-10 + Math.random() * 3.2, 0.12, Math.max(-10.55, -8.75 - Math.random() * 2.0));
     moss.receiveShadow = true;
     scene.add(moss);
   }
   for (let i = 0; i < 12; i++) {
     const sprout = bladeMesh(0.38 + Math.random() * 0.62, new THREE.MeshStandardMaterial({ color: ["#6d8a45", "#8fbf6a", "#5d7a3a"][i % 3], map: leafTexture(), roughness: 0.95, side: THREE.DoubleSide }), 0.3);
-    sprout.position.set(-10.05 + Math.random() * 3.1, 0.3, -8.8 - Math.random() * 2.0);
+    sprout.position.set(-10.05 + Math.random() * 3.1, 0.3, Math.max(-10.55, -8.8 - Math.random() * 2.0));
     sprout.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI, (Math.random() - 0.5) * 0.6);
     sprout.castShadow = true;
     scene.add(sprout);
@@ -529,7 +529,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const pr = 1.42 + Math.random() * 0.35;
     const rs3 = 0.42 + Math.random() * 0.32;
     const rr = rock(rs3, "#8a8279");
-    rr.position.set(-8.55 + Math.cos(pa) * pr, 0.32, Math.min(-9.9 + Math.sin(pa) * pr * 0.72, -9.1 - rs3 * 0.85)); // never through the window
+    rr.position.set(-8.55 + Math.cos(pa) * pr, 0.32, Math.max(-10.55, Math.min(-9.9 + Math.sin(pa) * pr * 0.72, -9.1 - rs3 * 0.85))); // never through the window / over the cut
     rr.rotation.set(Math.random() * 0.5, Math.random() * Math.PI, Math.random() * 0.5);
     rr.castShadow = true;
     scene.add(rr);
@@ -624,7 +624,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   for (let i = 0; i < 10; i++) {
     const moss2 = leafyBlob(0.35 + Math.random() * 0.5, new THREE.MeshStandardMaterial({ color: i % 2 ? "#5e6b3c" : "#556434", map: leafTexture(), roughness: 1 }));
     moss2.scale.y = 0.22 + Math.random() * 0.12;
-    moss2.position.set(-10 + Math.random() * 3.6, 0.14, -9.2 - Math.random() * 2.6);
+    moss2.position.set(-10 + Math.random() * 3.6, 0.14, Math.max(-10.55, -9.2 - Math.random() * 2.6));
     moss2.receiveShadow = true;
     scene.add(moss2);
   }
@@ -638,7 +638,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   for (let i = 0; i < 7; i++) {
     const shrub2 = leafyBlob(0.5 + Math.random() * 0.35, new THREE.MeshStandardMaterial({ color: i % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1 }));
     shrub2.scale.y = 0.8;
-    shrub2.position.set(-10.1 + Math.random() * 3.2, 0.55, -9.4 - Math.random() * 2.4);
+    shrub2.position.set(-10.1 + Math.random() * 3.2, 0.55, Math.max(-10.55, -9.4 - Math.random() * 2.4));
     shrub2.castShadow = true;
     scene.add(shrub2);
   }
@@ -647,7 +647,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   const fernB = new THREE.MeshStandardMaterial({ color: "#5d7a3a", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
   for (let i = 0; i < 4; i++) {
     const fx = -10.1 + Math.random() * 3.2;
-    const fz = -9.3 - Math.random() * 2.4;
+    const fz = Math.max(-10.55, -9.3 - Math.random() * 2.4);
     for (let fl = 0; fl < 4; fl++) {
       const frond = bladeMesh(0.55 + Math.random() * 0.45, fl % 2 ? fernA : fernB, 0.42);
       frond.position.set(fx + (Math.random() - 0.5) * 0.5, 0.3, fz + (Math.random() - 0.5) * 0.5);
