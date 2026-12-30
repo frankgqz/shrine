@@ -162,6 +162,18 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     rim.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, Math.random() * 0.6);
     scene.add(rim);
   }
+  // organic relief over the cliff's OUTER faces (Frank 2026-12-31: the box
+  // corner showed in close-ups) — same displaced treatment as the canyon walls
+  addWall(17.5, 16, 3.25, -8.05, -18.82, Math.PI, 11.3);  // right mass front face
+  addWall(2, 16, -11, -8.05, -18.82, Math.PI, 13.9);      // left wing front face
+  // notch-mouth corner rubble — breaks the straight vertical cut edges
+  for (const [cx3, cy3, cz3] of [[-5.55, -0.4, -18.1], [-5.5, -2.6, -17.6], [-5.55, -5.2, -18.2], [-9.95, -0.5, -18.0], [-10, -2.8, -17.5], [-9.95, -5.4, -18.1]] as Array<[number, number, number]>) {
+    const cr = rock(0.3 + Math.random() * 0.55, "#8a8279", "rubble");
+    cr.position.set(cx3 + (Math.random() - 0.5) * 0.5, cy3, cz3 + (Math.random() - 0.5) * 0.8);
+    cr.rotation.set(Math.random() * 0.7, Math.random() * Math.PI, Math.random() * 0.7);
+    cr.castShadow = true;
+    scene.add(cr);
+  }
 
   // scatter stones + moss only within the ground footprint
   // loose rocks live OUTSIDE — the balcony's 7-8 area and around the fall

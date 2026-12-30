@@ -1015,10 +1015,11 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   // ============ WATERFALL plunge pool (slot 9) ============
   const plungePool = new THREE.Mesh(
     new THREE.CylinderGeometry(2.4, 2.8, 0.25, 16),
-    new THREE.MeshStandardMaterial({ color: "#79cbe8", roughness: 0.15, transparent: true, opacity: 0.85, emissive: "#2f7fa0", emissiveIntensity: 0.3 })
+    new THREE.MeshStandardMaterial({ color: "#79cbe8", roughness: 0.15, transparent: true, opacity: 0.85, emissive: "#2f7fa0", emissiveIntensity: 0.3, emissiveMap: (scene.userData.shimmerTex as THREE.Texture) ?? null })
   );
   plungePool.position.set(-7, -8.6, -14.6);
   scene.add(tag(plungePool, "water", "the plunge pool — where the fall lands"));
+  (scene.userData.ripples ??= []).push({ mesh: plungePool, base: plungePool.geometry.attributes.position.array.slice(0) as Float32Array, amp: 0.03, freq: 2.2, speed: 1.5 });  // live surface (Frank 2026-12-31)
   plungePool.userData.rep = true; // tooltip keeper — water's representative
 
   // (the stray standing water body is gone — the fountain tray holds the water now)
