@@ -166,7 +166,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // rim rubble — breaks the straight canyon lip
   for (let i = 0; i < 8; i++) {
     const rim = rock(0.16 + Math.random() * 0.3, "#8a8279", "rubble");
-    rim.position.set(-9.9 + Math.random() * 4.3, 0.12 + Math.random() * 0.2, -10.35 - Math.random() * 0.5);
+    rim.position.set(-9.9 + Math.random() * 4.3, 0.02 + Math.random() * 0.08, -10.35 - Math.random() * 0.5);
     rim.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, Math.random() * 0.6);
     scene.add(rim);
   }
@@ -210,13 +210,14 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   for (let i = 0; i < 10; i++) {
     const along = i / 10;
-    const rt = rock(along < 0.5 ? 0.14 + Math.random() * 0.22 : 0.1 + Math.random() * 0.16, "#8a8279", "rubble");
+    const rt = rock(along < 0.5 ? 0.14 + Math.random() * 0.22 : 0.1 + Math.random() * 0.16, "#8a8279", "slab");
     if (along < 0.6) {
-      rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.55 - Math.random() * 0.5);
+      rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.86 - Math.random() * 0.12);
+      rt.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.35);
     } else {
-      rt.position.set(11.7 + Math.random() * 0.5, -0.2 - Math.random() * 3.2, -18 + (along - 0.6) * 22);
+      rt.position.set(12.02 + Math.random() * 0.12, -0.2 - Math.random() * 3.2, -18 + (along - 0.6) * 22);
+      rt.rotation.set((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, Math.PI / 2 + (Math.random() - 0.5) * 0.35);
     }
-    rt.rotation.set(Math.random() * 0.7, Math.random() * Math.PI, Math.random() * 0.7);
     rt.castShadow = true;
     scene.add(rt);
   }
@@ -569,13 +570,13 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
 
   // ---- a little POOL at the sheet's foot — rocks around a cavity of water ----
-  for (let i = 0; i < 8; i++) {
-    const pa = (i / 8) * Math.PI * 2;
-    const pr = 1.42 + Math.random() * 0.35;
-    const rs3 = 0.42 + Math.random() * 0.32;
+  for (let i = 0; i < 9; i++) {
+    const pa = (i / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+    const pr = 1.3 + Math.random() * 0.6;
+    const rs3 = i % 3 === 0 ? 0.72 + Math.random() * 0.3 : 0.3 + Math.random() * 0.28;
     const rr = rock(rs3, "#8a8279");
-    rr.position.set(-8.55 + Math.cos(pa) * pr, 0.32, Math.max(-10.55, Math.min(-9.9 + Math.sin(pa) * pr * 0.72, -9.1 - rs3 * 0.85))); // never through the window / over the cut
-    rr.rotation.set(Math.random() * 0.5, Math.random() * Math.PI, Math.random() * 0.5);
+    rr.position.set(-8.55 + Math.cos(pa) * pr, rs3 > 0.7 ? 0.55 : 0.2, Math.max(-10.55, Math.min(-9.9 + Math.sin(pa) * pr * 0.72, -9.1 - rs3 * 0.85))); // never through the window / over the cut
+    rr.rotation.set((Math.random() - 0.5) * 0.4, Math.random() * Math.PI, (Math.random() - 0.5) * 0.4);
     rr.castShadow = true;
     scene.add(rr);
   }
