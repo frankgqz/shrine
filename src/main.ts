@@ -140,7 +140,7 @@ const views: Record<string, View> = {
   // outdoor inspection views (Frank 2026-12-30: "so the edits done to objects
   // outside can be seen more clearly") — balcony deck, the fall, the trees
   "4": { pos: new THREE.Vector3(4, 5, -18), target: new THREE.Vector3(0, 1, -11) },    // balcony deck from OUTSIDE the glass — garden, grass, fire
-  "5": { pos: new THREE.Vector3(-1.5, 1.2, -19.5), target: new THREE.Vector3(-7.3, -4.2, -13.2) }, // the cliff fall into the plunge pool
+  "5": { pos: new THREE.Vector3(-13.2, 2, -25), target: new THREE.Vector3(-7.5, -4, -13) }, // the cliff fall — Frank's bearing, closer in
   "6": { pos: new THREE.Vector3(15, 5.5, -18), target: new THREE.Vector3(8, 3, -11.5) }, // the trees from outside (direct, no glass)
   "7": { pos: new THREE.Vector3(-1, 3.5, -15), target: new THREE.Vector3(-7.5, 1.2, -9) }, // outside-in: the corner garden (rocks, moss, pots)
   "8": { pos: new THREE.Vector3(0, 3.5, 3.5), target: new THREE.Vector3(-8, 1.2, -2) },   // indoor: the potted plants along the left wall
