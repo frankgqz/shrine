@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { leafTexture } from "./textures";
 
 // Every object is tagged with its element + sits in the placement grid
 // (see slots.ts). Furniture is ORIGINAL procedural modelling (Bruno's repo
@@ -205,7 +206,7 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
       const clz = Math.sin(ca) * 0.4 * s;
       const cly = 1.15 * s + cl * 0.5 * s;
       for (let l = 0; l < 4; l++) {
-        const leaf = mesh(new THREE.SphereGeometry(0.34 * s, 8, 6), new THREE.MeshStandardMaterial({ color: (cl + l) % 2 ? "#4d7038" : "#5d7a3a", roughness: 1 }), clx + (Math.random() - 0.5) * 0.5 * s, cly + (Math.random() - 0.5) * 0.42 * s, clz + (Math.random() - 0.5) * 0.5 * s);
+        const leaf = mesh(new THREE.SphereGeometry(0.34 * s, 8, 6), new THREE.MeshStandardMaterial({ color: (cl + l) % 2 ? "#4d7038" : "#5d7a3a", map: leafTexture(), roughness: 1 }), clx + (Math.random() - 0.5) * 0.5 * s, cly + (Math.random() - 0.5) * 0.42 * s, clz + (Math.random() - 0.5) * 0.5 * s);
         leaf.scale.set(0.72, 1.35, 0.72);
         pot.add(leaf);
       }
@@ -497,7 +498,7 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   const topPlant = new THREE.Group();
   topPlant.add(mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.62, 12), new THREE.MeshStandardMaterial({ color: "#b4593f", roughness: 0.85 }), 0, 0.31, 0));
   for (let i = 0; i < 8; i++) {
-    const leaf = mesh(new THREE.SphereGeometry(0.38, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#4d7038" : "#5d7a3a", roughness: 1 }), (Math.random() - 0.5) * 1.0, 0.85 + Math.random() * 1.1, (Math.random() - 0.5) * 1.0);
+    const leaf = mesh(new THREE.SphereGeometry(0.38, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#4d7038" : "#5d7a3a", map: leafTexture(), roughness: 1 }), (Math.random() - 0.5) * 1.0, 0.85 + Math.random() * 1.1, (Math.random() - 0.5) * 1.0);
     leaf.scale.set(0.6, 1.45, 0.6);
     topPlant.add(leaf);
   }
@@ -1082,7 +1083,7 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   const garden = new THREE.Group();
   garden.add(mesh(new THREE.BoxGeometry(3.6, 0.5, 2.2), new THREE.MeshStandardMaterial({ color: "#5c4326", roughness: 1 }), 0, 0.25, 0));
   for (let i = 0; i < 7; i++) {
-    const bush = mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.4, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#5d7a3a" : "#49662f", roughness: 1 }), -1.4 + Math.random() * 2.8, 0.85 + Math.random() * 0.35, -0.8 + Math.random() * 1.6);
+    const bush = mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.4, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#5d7a3a" : "#49662f", map: leafTexture(), roughness: 1 }), -1.4 + Math.random() * 2.8, 0.85 + Math.random() * 0.35, -0.8 + Math.random() * 1.6);
     bush.scale.y = 1.35;
     garden.add(bush);
   }
@@ -1108,7 +1109,7 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
     treeSoil.scale.y = 0.22;
     tree.add(treeSoil);
     for (let i = 0; i < 5; i++) {
-      const leaf = mesh(new THREE.SphereGeometry((1.5 - i * 0.16) * ts, 9, 7), new THREE.MeshStandardMaterial({ color: "#4d7038", roughness: 1 }), (Math.random() - 0.5) * 1.6 * ts, (3.6 + i * 0.75) * ts, (Math.random() - 0.5) * 1.6 * ts);
+      const leaf = mesh(new THREE.SphereGeometry((1.5 - i * 0.16) * ts, 9, 7), new THREE.MeshStandardMaterial({ color: "#4d7038", map: leafTexture(), roughness: 1 }), (Math.random() - 0.5) * 1.6 * ts, (3.6 + i * 0.75) * ts, (Math.random() - 0.5) * 1.6 * ts);
       leaf.scale.y = 0.72;
       tree.add(leaf);
     }
