@@ -7,7 +7,7 @@ fire / air / space) tagged on every object. Repo + live: shrine.gqz.app.
 · Vite + TypeScript + three.js (^0.180). No assets pipeline — all meshes
  are procedural primitives (room.ts / objects.ts / lighting.ts).
 · Camera: long lens (fov 25) corner view = the isometric look; OrbitControls
- with damping + slow auto-rotate. "Isometric" is achieved with perspective,
+ with damping (auto-rotate off). "Isometric" is achieved with perspective,
  not ortho — matches the reference project's feel.
 
 ## Element architecture (the project's spine)
@@ -60,7 +60,9 @@ between three interior views — 1 front-on facing out, 2 from the right, 3
 from the top — each with a clamped orbit around it. Keys 4-8 = the
 inspection views (2026-12-30, Frank: "so the edits done to objects outside
 can be seen more clearly"): 4 balcony deck (garden, grass, fire), 5 the
-waterfall down the cliff, 6 the trees on the right terrace, 7 outside-in at the corner garden, 8 the indoor plants. Hash deep-links (URL #N opens view N) make views shareable and phone-usable. New objects
+waterfall down the cliff, 6 the trees on the right terrace, 7 outside-in
+at the corner garden, 8 the indoor plants. Hash deep-links (URL #N opens
+view N) make views shareable and phone-usable. New objects
 should be placed by slot name in code comments (e.g. "lantern at top-5").
 
 ## Interactive objects (current, 2026-10-12)
@@ -77,7 +79,7 @@ should be placed by slot name in code comments (e.g. "lantern at top-5").
 · Second switch ABOVE the first (above the shelf): day/night (same as key L).
 · Water wheel on the coffee-table fountain turns (water-driven look — the
  wheel is tucked against the rocks deliberately).
-· Keys: G slot grid, L day/night, 1/2/3 composed views.
+· Keys: G slot grid, L day/night, 1-8 composed views.
 · Everything else: QUIET on hover (tooltip policy 2026-10-21: hover
  labels only on interactables + the five element representatives = the
  brief's larger features: garden (earth) / plunge pool (water) / fire

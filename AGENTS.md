@@ -9,8 +9,8 @@ this project's law, live state, and learned lessons.
  NOTES.md. "More nature than a room usually gets."
 · Placement language (Frank 2026-10-11): 3x3x3 slot grid, "mid-5" style
  names; new objects placed by slot name in code comments.
-· Camera is composed views (keys 1/2/3), NOT free-360 orbit — the
- inspiration's feel.
+· Camera is composed views, NOT free-360 orbit — the inspiration's
+ feel.
 · public/audio song = commercial remix exposure, Frank's call accepted.
 
 ## Pointers
