@@ -81,7 +81,8 @@ should be placed by slot name in code comments (e.g. "lantern at top-5").
 · Water wheel on the coffee-table fountain turns (water-driven look — the
  wheel is tucked against the rocks deliberately).
 · Keys: G slot grid, L day/night, C camera readout (the pose as a
- paste-ready views line), 1-9 composed views.
+ paste-ready views line), 0-9 composed views (0 = Frank's wide 3/4,
+ placed by eye 2026-12-31).
 · Everything else: QUIET on hover (tooltip policy 2026-10-21: hover
  labels only on interactables + the five element representatives = the
  brief's larger features: garden (earth) / plunge pool (water) / fire
