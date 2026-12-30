@@ -143,6 +143,16 @@ const views: Record<string, View> = {
 };
 let desired: View | null = null;
 
+// deep-link views (2026-12-30): shrine.gqz.app/#4 opens the balcony deck view
+// directly — shareable, and the only way in on phones (no number keys). The
+// camera starts AT the view (no glide), so captures are deterministic too.
+const hashView = views[location.hash.replace("#", "")];
+if (hashView) {
+  camera.position.copy(hashView.pos);
+  controls.target.copy(hashView.target);
+  controls.update();
+}
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "g" || e.key === "G") slotGrid.visible = !slotGrid.visible;
   if (e.key === "l" || e.key === "L") night = !night;
