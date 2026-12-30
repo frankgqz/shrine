@@ -153,8 +153,8 @@ mullions, distant world = sun, twin ranges w/ snow, lake, clouds, stars.
 ## Current open threads (2026-10-13)
 -> Song in public/audio/ = a commercial remix; pushed publicly — Frank's
    call, effectively accepted (DMCA exposure noted once).
--> Flowing water v2 (the waterfall is parked): method proven = draped
-   displaced sheet + scrolling canvas texture.
+-> Flowing water v2: DELIVERED 2026-12-31 — the cliff fall through the
+   waterfall cut (draped displaced sheet + scrolling texture + foam).
 -> Vercel git builds lagged 2026-10-13: escape hatch = `npx vercel deploy
    --prod` from the project folder (bypasses the webhook). Theme font =
    Bellota; bubble = Shantell Sans (theme/AGENTS.md has the walk).

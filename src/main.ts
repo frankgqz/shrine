@@ -138,7 +138,7 @@ const views: Record<string, View> = {
   // outdoor inspection views (Frank 2026-12-30: "so the edits done to objects
   // outside can be seen more clearly") — balcony deck, the fall, the trees
   "4": { pos: new THREE.Vector3(4, 5, -18), target: new THREE.Vector3(0, 1, -11) },    // balcony deck from OUTSIDE the glass — garden, grass, fire
-  "5": { pos: new THREE.Vector3(-2.5, 2.2, -10.5), target: new THREE.Vector3(-7, -5.5, -14.6) }, // the waterfall down the cliff
+  "5": { pos: new THREE.Vector3(-1.5, 1.2, -19.5), target: new THREE.Vector3(-7.3, -4.2, -13.2) }, // the cliff fall into the plunge pool
   "6": { pos: new THREE.Vector3(15, 5.5, -18), target: new THREE.Vector3(8, 3, -11.5) }, // the trees from outside (direct, no glass)
   "7": { pos: new THREE.Vector3(-1, 3.5, -15), target: new THREE.Vector3(-7.5, 1.2, -9) }, // outside-in: the corner garden (rocks, moss, pots)
   "8": { pos: new THREE.Vector3(0, 3.5, 3.5), target: new THREE.Vector3(-8, 1.2, -2) },   // indoor: the potted plants along the left wall
@@ -460,6 +460,7 @@ function animate(): void {
   // the water sheet flows down the rocks; the little wheel turns
   const flowMap = (waterSheet.material as THREE.MeshStandardMaterial).map;
   if (flowMap) flowMap.offset.y = -t * 0.22;
+  for (const fm of (scene.userData.fallMaps as THREE.Texture[] | undefined ?? [])) fm.offset.y = -t * 0.22;
   objects.waterWheel.rotation.z += 0.014 + Math.sin(t * 2.3) * 0.006; // driven by the water
 
   // the portal breathes — faint circles merging and parting
