@@ -160,6 +160,15 @@ if (hashView) {
   controls.update();
 }
 if (hashMatch?.[2]) camReadoutOn = true;
+// raw poses work too: #x,y,z,tx,ty,tz[c] — replay any angle from a URL
+// (Frank's readout lines paste straight in, 2026-12-31)
+const poseMatch = location.hash.match(/^#(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(c)?$/);
+if (poseMatch) {
+  camera.position.set(+poseMatch[1], +poseMatch[2], +poseMatch[3]);
+  controls.target.set(+poseMatch[4], +poseMatch[5], +poseMatch[6]);
+  controls.update();
+  if (poseMatch[7]) camReadoutOn = true;
+}
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "g" || e.key === "G") slotGrid.visible = !slotGrid.visible;

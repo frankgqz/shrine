@@ -502,13 +502,26 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   shelf.add(mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.2, 14), brassSoft, -0.45, 1.22, -1.05)); // offering water at the portal's foot
   shelf.add(mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.03, 14), new THREE.MeshStandardMaterial({ color: "#79cbe8", roughness: 0.1, transparent: true, opacity: 0.85, emissive: "#2f7fa0", emissiveIntensity: 0.25 }), -0.45, 1.33, -1.05));
 
-  // a plant on top of the bookshelf
+  // a plant on top of the bookshelf — stems with broad curved leaves
+  // (Frank 2026-12-31: the egg-sphere version read as pills in a pot)
   const topPlant = new THREE.Group();
   topPlant.add(mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.62, 12), new THREE.MeshStandardMaterial({ color: "#b4593f", roughness: 0.85 }), 0, 0.31, 0));
-  for (let i = 0; i < 8; i++) {
-    const leaf = mesh(new THREE.SphereGeometry(0.38, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#4d7038" : "#5d7a3a", map: leafTexture(), roughness: 1 }), (Math.random() - 0.5) * 1.0, 0.85 + Math.random() * 1.1, (Math.random() - 0.5) * 1.0);
-    leaf.scale.set(0.6, 1.45, 0.6);
-    topPlant.add(leaf);
+  const topLeafA = new THREE.MeshStandardMaterial({ color: "#4d7038", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+  const topLeafB = new THREE.MeshStandardMaterial({ color: "#617f42", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+  for (let st = 0; st < 7; st++) {
+    const sa = (st / 7) * Math.PI * 2 + Math.random() * 0.5;
+    const lean = 0.3 + Math.random() * 0.32;
+    const stemH = 0.85 + Math.random() * 0.75;
+    const stem = mesh(new THREE.CylinderGeometry(0.02, 0.032, stemH, 5), new THREE.MeshStandardMaterial({ color: "#6d5433", roughness: 0.9 }), Math.cos(sa) * 0.16, 0.62 + stemH / 2, Math.sin(sa) * 0.16);
+    stem.rotation.set(Math.sin(sa) * lean, 0, -Math.cos(sa) * lean);
+    topPlant.add(stem);
+    for (let lf = 0; lf < 3; lf++) {
+      const leaf = bladeMesh(0.42 + Math.random() * 0.34, (st + lf) % 2 ? topLeafA : topLeafB, 0.42);
+      leaf.position.set(Math.cos(sa) * (0.24 + lf * 0.18), 0.78 + lf * 0.34 + Math.random() * 0.16, Math.sin(sa) * (0.24 + lf * 0.18));
+      leaf.rotation.set(Math.sin(sa) * (0.95 + Math.random() * 0.5), sa + lf * 2.1, -Math.cos(sa) * (0.95 + Math.random() * 0.5));
+      leaf.castShadow = true;
+      topPlant.add(leaf);
+    }
   }
   topPlant.position.set(0, 6.62, -0.55);
   shelf.add(tag(topPlant, "earth", "the plant atop the shelf — green over the sacred"))
@@ -1096,6 +1109,13 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
     bush.position.set(-1.4 + Math.random() * 2.8, 0.85 + Math.random() * 0.35, -0.8 + Math.random() * 1.6);
     bush.scale.y = 1.35;
     garden.add(bush);
+    // leaf accents poking out of the blob silhouette
+    for (let la = 0; la < 3; la++) {
+      const accent = bladeMesh(0.32 + Math.random() * 0.28, new THREE.MeshStandardMaterial({ color: la % 2 ? "#5d7a3a" : "#49662f", map: leafTexture(), roughness: 1, side: THREE.DoubleSide }), 0.26);
+      accent.position.set(bush.position.x + (Math.random() - 0.5) * 0.8, 0.55 + Math.random() * 0.4, bush.position.z + (Math.random() - 0.5) * 0.8);
+      accent.rotation.set(Math.PI / 2.7 + (Math.random() - 0.5) * 0.5, Math.random() * Math.PI * 2, 0);
+      garden.add(accent);
+    }
   }
   garden.add(mesh(new THREE.DodecahedronGeometry(0.55, 0), stone, 1.9, 0.55, 1.2));
   garden.add(mesh(new THREE.DodecahedronGeometry(0.32, 0), stone, -1.9, 0.4, -1.1));

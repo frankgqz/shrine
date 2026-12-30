@@ -225,6 +225,18 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
         blade.castShadow = true;
         scene.add(blade);
       }
+      // seed-heads — thin tall stems with a light tip (the realism tell)
+      for (let sd = 0; sd < 2; sd++) {
+        const sh = bladeMesh(0.9 + Math.random() * 0.35, grassBlade2, 0.12);
+        sh.position.set(gx + (Math.random() - 0.5) * 1.2, 0.28, gz + (Math.random() - 0.5) * 1.2);
+        sh.rotation.set((Math.random() - 0.5) * 0.35, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35);
+        scene.add(sh);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 5, 4), new THREE.MeshStandardMaterial({ color: "#b8c489", roughness: 1 }));
+        head.scale.set(1, 2.4, 1);
+        head.position.set(sh.position.x + 0.07, 1.32, sh.position.z + 0.07);
+        head.rotation.copy(sh.rotation);
+        scene.add(head);
+      }
     }
   }
 
@@ -641,6 +653,13 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     shrub2.position.set(-10.1 + Math.random() * 3.2, 0.55, Math.max(-10.55, -9.4 - Math.random() * 2.4));
     shrub2.castShadow = true;
     scene.add(shrub2);
+    // leaf accents poking out of the blob silhouette
+    for (let la = 0; la < 3; la++) {
+      const accent = bladeMesh(0.32 + Math.random() * 0.28, new THREE.MeshStandardMaterial({ color: la % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1, side: THREE.DoubleSide }), 0.26);
+      accent.position.set(shrub2.position.x + (Math.random() - 0.5) * 0.8, 0.42 + Math.random() * 0.35, shrub2.position.z + (Math.random() - 0.5) * 0.8);
+      accent.rotation.set(Math.PI / 2.7 + (Math.random() - 0.5) * 0.5, Math.random() * Math.PI * 2, 0);
+      scene.add(accent);
+    }
   }
   // fern fans — broad drooping leaves beside the shrubs (Frank 2026-12-30)
   const fernA = new THREE.MeshStandardMaterial({ color: "#49662f", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
