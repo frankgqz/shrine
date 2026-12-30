@@ -118,6 +118,48 @@ export function leafTexture(): THREE.CanvasTexture {
 // ---- WATERFALL: layered streaks (broad bands / mid / bright threads) ----
 let fallTex: THREE.CanvasTexture | null = null;
 
+export function cliffFaceTexture(): THREE.CanvasTexture {
+  const [c, ctx] = canvas2d(256, 256);
+  const rnd = mulberry32(1712);
+  // light base — the material color carries the tan, the map adds the geology
+  ctx.fillStyle = "#d9d2c8";
+  ctx.fillRect(0, 0, 256, 256);
+  // horizontal strata bands — wavy sediment layers
+  for (let y = 0; y < 256;) {
+    const h = 11 + rnd() * 25;
+    const v = Math.round(217 * (0.8 + rnd() * 0.32));
+    ctx.fillStyle = "rgb(" + v + "," + Math.round(v * 0.96) + "," + Math.round(v * 0.9) + ")";
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, y + Math.sin(x * 0.05 + rnd() * 6) * 4);
+    ctx.lineTo(256, y + h);
+    for (let x = 256; x >= 0; x -= 16) ctx.lineTo(x, y + h + Math.sin(x * 0.04 + rnd() * 6) * 4);
+    ctx.closePath();
+    ctx.fill();
+    y += h;
+  }
+  // vertical erosion streaks
+  for (let i = 0; i < 42; i++) {
+    const x = rnd() * 256;
+    ctx.strokeStyle = rnd() > 0.5 ? "rgba(70,58,46,0.16)" : "rgba(255,246,230,0.12)";
+    ctx.lineWidth = 1 + rnd() * 3.2;
+    ctx.beginPath();
+    ctx.moveTo(x, rnd() * 60);
+    ctx.bezierCurveTo(x + (rnd() - 0.5) * 12, 90, x + (rnd() - 0.5) * 12, 170, x + (rnd() - 0.5) * 16, 256);
+    ctx.stroke();
+  }
+  // speckle
+  for (let i = 0; i < 900; i++) {
+    const v2 = rnd() > 0.5 ? 255 : 60;
+    ctx.fillStyle = "rgba(" + v2 + "," + v2 + "," + v2 + "," + (0.02 + rnd() * 0.05).toFixed(3) + ")";
+    ctx.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
 export function fallTexture(): THREE.CanvasTexture {
   if (fallTex) return fallTex;
   const [c, ctx] = canvas2d(128, 512);

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { fallTexture, leafTexture, rockMaps } from "./textures";
+import { cliffFaceTexture, fallTexture, leafTexture, rockMaps } from "./textures";
 import { bladeMesh, leafyBlob } from "./plants";
 
 // The stage (Frank's frame): camera behind (+Z, no wall), computer wall LEFT
@@ -110,13 +110,14 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
 
   // the cliff face under the left-back cut, and under the balcony generally
   const cliffRock = rockMaps();
-  const cliffMap = cliffRock.map.clone();
-  cliffMap.needsUpdate = true;
-  cliffMap.repeat.set(6, 5);
   const cliffBump = cliffRock.bump.clone();
   cliffBump.needsUpdate = true;
   cliffBump.repeat.set(6, 5);
-  const cliffMat = new THREE.MeshStandardMaterial({ color: "#77624e", map: cliffMap, bumpMap: cliffBump, bumpScale: 0.35, roughness: 1 });
+  // strata + erosion streaks (Frank 2026-12-31: "square dirt") — the map
+  // carries the geology, the bump keeps the granite grain
+  const cliffStrata = cliffFaceTexture();
+  cliffStrata.repeat.set(4, 2.5);
+  const cliffMat = new THREE.MeshStandardMaterial({ color: "#77624e", map: cliffStrata, bumpMap: cliffBump, bumpScale: 0.35, roughness: 1 });
   // The cliff mass is cut by the waterfall CANYON at slot 9 (the terrain's
   // "waterfall cut"): right mass + left wing + the fill behind the canyon +
   // its floor. One solid box buried the plunge pool and any fall (2026-12-31).
@@ -130,6 +131,36 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     cliff.position.set(cx, cy, cz);
     cliff.receiveShadow = true;
     scene.add(cliff);
+  }
+  // Canyon WALLS — displaced panels over the box faces (the "proper canyon":
+  // erosion, not square dirt). Noise grows toward the rim so the top edge
+  // breaks up while the channel stays tight at the bottom.
+  const addWall = (w: number, h: number, px: number, py: number, pz: number, ry: number, seed: number) => {
+    const geo = new THREE.PlaneGeometry(w, h, 14, 14);
+    const wp = geo.getAttribute("position");
+    for (let i = 0; i < wp.count; i++) {
+      const wx = wp.getX(i), wy = wp.getY(i);
+      const ty = (wy + h / 2) / h;
+      const n = Math.sin(wx * 1.15 + seed) * 0.34 + Math.cos(wy * 0.8 + seed * 2) * 0.3 + (Math.random() - 0.5) * 0.34;
+      wp.setZ(i, n * (0.35 + ty * 0.75));
+    }
+    geo.computeVertexNormals();
+    const wall = new THREE.Mesh(geo, cliffMat);
+    wall.position.set(px, py, pz);
+    wall.rotation.y = ry;
+    wall.receiveShadow = true;
+    wall.castShadow = true;
+    scene.add(wall);
+  };
+  addWall(8.25, 8.7, -9.92, -4.35, -14.625, Math.PI / 2, 3.1);   // left wall, faces +x
+  addWall(8.25, 8.7, -5.58, -4.35, -14.625, -Math.PI / 2, 5.7);  // right wall, faces -x
+  addWall(4.5, 8.7, -7.75, -4.35, -10.42, Math.PI, 8.3);         // back wall, faces -z
+  // rim rubble — breaks the straight canyon lip
+  for (let i = 0; i < 8; i++) {
+    const rim = rock(0.16 + Math.random() * 0.3, "#8a8279", "rubble");
+    rim.position.set(-9.9 + Math.random() * 4.3, 0.12 + Math.random() * 0.2, -10.35 - Math.random() * 0.5);
+    rim.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, Math.random() * 0.6);
+    scene.add(rim);
   }
 
   // scatter stones + moss only within the ground footprint
@@ -423,7 +454,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // Hierarchy first (Frank 2026-12-31): big base slabs + small top rubble
   // around the established 9-zone climb — sizes must not all match.
   for (const [bx, by, bz, bs] of [
-    [-8.2, 0.75, -10.35, 1.9], [-10.1, 0.6, -10.2, 1.6], [-6.9, 0.55, -10.15, 1.35],
+    [-8.2, 0.55, -10.5, 1.15], [-10.05, 0.45, -10.35, 0.95], [-6.95, 0.42, -10.3, 0.8],
+    [-8.95, 0.4, -10.65, 0.7], [-7.5, 0.36, -10.55, 0.62], [-9.55, 0.34, -10.5, 0.55],
   ] as Array<[number, number, number, number]>) {
     const slab = rock(bs, "#8a8279", "slab");
     slab.position.set(bx, by, Math.min(bz, -9.15 - bs * 0.85)); // never through the window
@@ -456,11 +488,11 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   waterSheet.rotation.set(-0.16, 0, 0.12); // foot leans toward the pool
   scene.add(waterSheet);
   // foam where the fall lands
-  for (let i = 0; i < 6; i++) {
-    const fa = (i / 6) * Math.PI * 2;
-    const foam = new THREE.Mesh(new THREE.SphereGeometry(0.3 + Math.random() * 0.22, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.4, transparent: true, opacity: 0.85, emissive: "#bfe6f2", emissiveIntensity: 0.35 }));
-    foam.scale.y = 0.32;
-    foam.position.set(-8.55 + Math.cos(fa) * (0.7 + Math.random() * 0.45), 0.42, -10.1 + Math.sin(fa) * 0.5);
+  for (let i = 0; i < 11; i++) {
+    const fa = (i / 11) * Math.PI * 2;
+    const foam = new THREE.Mesh(new THREE.SphereGeometry(0.13 + Math.random() * 0.14, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.5, transparent: true, opacity: 0.7, emissive: "#bfe6f2", emissiveIntensity: 0.18 }));
+    foam.scale.y = 0.42;
+    foam.position.set(-8.55 + Math.cos(fa) * (0.62 + Math.random() * 0.4), 0.36, -10.1 + Math.sin(fa) * 0.45);
     scene.add(foam);
   }
 
@@ -508,12 +540,15 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   const fPos = fallGeo.getAttribute("position");
   for (let i = 0; i < fPos.count; i++) {
     const px3 = fPos.getX(i), py3 = fPos.getY(i);
+    // wider at the bottom (erosion fan), narrower at the lip
+    const t3 = (py3 + 4.6) / 9.2;
+    fPos.setX(i, px3 * (1.22 - 0.5 * t3));
     fPos.setZ(i, Math.sin(px3 * 2.3 + py3 * 0.5) * 0.3 + Math.cos(py3 * 1.5) * 0.26 + (Math.random() - 0.5) * 0.12);
   }
   fallGeo.computeVertexNormals();
   const cliffFall = new THREE.Mesh(fallGeo, new THREE.MeshStandardMaterial({
-    color: "#9fe0f5", map: cliffFallTex, transparent: true, opacity: 0.8,
-    roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.45,
+    color: "#8fd4ec", map: cliffFallTex, transparent: true, opacity: 0.72,
+    roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.28,
     side: THREE.DoubleSide,
   }));
   cliffFall.position.set(-7.5, -4.15, -12.65);
@@ -521,11 +556,11 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   scene.add(cliffFall);
   (scene.userData.fallMaps ??= []).push(cliffFallTex);
   // foam at the plunge pool — where the fall lands
-  for (let i = 0; i < 9; i++) {
-    const pa2 = (i / 9) * Math.PI * 2;
-    const foam2 = new THREE.Mesh(new THREE.SphereGeometry(0.38 + Math.random() * 0.3, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.4, transparent: true, opacity: 0.85, emissive: "#bfe6f2", emissiveIntensity: 0.35 }));
-    foam2.scale.y = 0.3;
-    foam2.position.set(-7 + Math.cos(pa2) * (1.15 + Math.random() * 0.45), -8.32, -14.6 + Math.sin(pa2) * (1.15 + Math.random() * 0.45));
+  for (let i = 0; i < 15; i++) {
+    const pa2 = (i / 15) * Math.PI * 2;
+    const foam2 = new THREE.Mesh(new THREE.SphereGeometry(0.15 + Math.random() * 0.17, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.5, transparent: true, opacity: 0.72, emissive: "#bfe6f2", emissiveIntensity: 0.18 }));
+    foam2.scale.y = 0.38;
+    foam2.position.set(-7 + Math.cos(pa2) * (1.05 + Math.random() * 0.5), -8.36, -14.6 + Math.sin(pa2) * (1.05 + Math.random() * 0.5));
     scene.add(foam2);
   }
 
