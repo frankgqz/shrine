@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { leafTexture } from "./textures";
-import { leafyBlob } from "./plants";
+import { bladeMesh, leafyBlob } from "./plants";
 
 // Every object is tagged with its element + sits in the placement grid
 // (see slots.ts). Furniture is ORIGINAL procedural modelling (Bruno's repo
@@ -200,15 +200,22 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
     pot.add(mesh(new THREE.CylinderGeometry(0.62 * s, 0.48 * s, 0.85 * s, 12), new THREE.MeshStandardMaterial({ color: "#b4593f", roughness: 0.85 }), 0, 0.42 * s, 0));
     // soil visible at the top of the pot
     pot.add(mesh(new THREE.CylinderGeometry(0.55 * s, 0.55 * s, 0.1, 12), new THREE.MeshStandardMaterial({ color: "#4a3526", roughness: 1 }), 0, 0.86 * s, 0));
-    // leaves grow in CLUSTERS — 3 clumps, each a tight family of leaves
-    for (let cl = 0; cl < 3; cl++) {
-      const ca = (cl / 3) * Math.PI * 2 + 0.7;
-      const clx = Math.cos(ca) * 0.4 * s;
-      const clz = Math.sin(ca) * 0.4 * s;
-      const cly = 1.15 * s + cl * 0.5 * s;
-      for (let l = 0; l < 4; l++) {
-        const leaf = mesh(new THREE.SphereGeometry(0.34 * s, 8, 6), new THREE.MeshStandardMaterial({ color: (cl + l) % 2 ? "#4d7038" : "#5d7a3a", map: leafTexture(), roughness: 1 }), clx + (Math.random() - 0.5) * 0.5 * s, cly + (Math.random() - 0.5) * 0.42 * s, clz + (Math.random() - 0.5) * 0.5 * s);
-        leaf.scale.set(0.72, 1.35, 0.72);
+    // stems with broad curved leaves — young palm/monstera family (Frank
+    // 2026-12-30: more realistic indoor plants)
+    const potLeafA = new THREE.MeshStandardMaterial({ color: "#4d7038", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+    const potLeafB = new THREE.MeshStandardMaterial({ color: "#617f42", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+    for (let st = 0; st < 6; st++) {
+      const sa = (st / 6) * Math.PI * 2 + Math.random() * 0.5;
+      const lean = 0.26 + Math.random() * 0.3;
+      const stemH = (1.1 + Math.random() * 0.85) * s;
+      const stem = mesh(new THREE.CylinderGeometry(0.022 * s, 0.036 * s, stemH, 5), new THREE.MeshStandardMaterial({ color: "#6d5433", roughness: 0.9 }), Math.cos(sa) * 0.18 * s, 0.86 * s + stemH / 2, Math.sin(sa) * 0.18 * s);
+      stem.rotation.set(Math.sin(sa) * lean, 0, -Math.cos(sa) * lean);
+      pot.add(stem);
+      for (let lf = 0; lf < 3; lf++) {
+        const leaf = bladeMesh((0.5 + Math.random() * 0.42) * s, (st + lf) % 2 ? potLeafA : potLeafB, 0.52);
+        leaf.position.set(Math.cos(sa) * (0.3 + lf * 0.22) * s, (1.05 + lf * 0.42 + Math.random() * 0.2) * s, Math.sin(sa) * (0.3 + lf * 0.22) * s);
+        leaf.rotation.set(Math.sin(sa) * (0.9 + Math.random() * 0.5), sa + lf * 2.1, -Math.cos(sa) * (0.9 + Math.random() * 0.5));
+        leaf.castShadow = true;
         pot.add(leaf);
       }
     }
@@ -1091,6 +1098,24 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   }
   garden.add(mesh(new THREE.DodecahedronGeometry(0.55, 0), stone, 1.9, 0.55, 1.2));
   garden.add(mesh(new THREE.DodecahedronGeometry(0.32, 0), stone, -1.9, 0.4, -1.1));
+  // moss skirts + sprout fans hugging the garden stones (Frank 2026-12-30)
+  const skirtMat = new THREE.MeshStandardMaterial({ color: "#556434", map: leafTexture(), roughness: 1 });
+  const fanMatA = new THREE.MeshStandardMaterial({ color: "#5d7a3a", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+  const fanMatB = new THREE.MeshStandardMaterial({ color: "#6d8a45", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+  for (const [mx, mz] of [[1.9, 1.2], [-1.9, -1.1]] as Array<[number, number]>) {
+    for (let m = 0; m < 3; m++) {
+      const skirt = leafyBlob(0.3 + Math.random() * 0.22, skirtMat);
+      skirt.scale.y = 0.3;
+      skirt.position.set(mx + (Math.random() - 0.5) * 1.1, 0.16, mz + (Math.random() - 0.5) * 1.1);
+      garden.add(skirt);
+    }
+    for (let f = 0; f < 3; f++) {
+      const fan = bladeMesh(0.42 + Math.random() * 0.3, f % 2 ? fanMatA : fanMatB, 0.34);
+      fan.position.set(mx + (Math.random() - 0.5) * 0.9, 0.3, mz + (Math.random() - 0.5) * 0.9);
+      fan.rotation.set(Math.PI / 2.8 + (Math.random() - 0.5) * 0.4, Math.random() * Math.PI * 2, 0);
+      garden.add(fan);
+    }
+  }
   garden.position.set(-5.4, 0, -9.8);
   scene.add(tag(garden, "earth", "earth — soil, rocks, growing things"));
   garden.userData.rep = true; // tooltip keeper — earth's representative

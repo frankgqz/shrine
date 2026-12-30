@@ -140,6 +140,7 @@ const views: Record<string, View> = {
   "4": { pos: new THREE.Vector3(3.5, 6.5, -6.5), target: new THREE.Vector3(-2.5, 0.5, -12.5) }, // balcony deck — garden, grass, fire
   "5": { pos: new THREE.Vector3(-2.5, 2.2, -10.5), target: new THREE.Vector3(-7, -5.5, -14.6) }, // the waterfall down the cliff
   "6": { pos: new THREE.Vector3(2, 6, -6), target: new THREE.Vector3(8, 3, -11.5) },   // the trees on the right terrace
+  "7": { pos: new THREE.Vector3(-1, 3.5, -15), target: new THREE.Vector3(-7.5, 1.2, -9) }, // outside-in: the corner garden (rocks, moss, pots)
 };
 let desired: View | null = null;
 
