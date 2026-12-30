@@ -49,14 +49,22 @@ function rock(size: number, color = "#8a8279", shape: "boulder" | "slab" | "rubb
   const sy = shape === "slab" ? 0.38 + Math.random() * 0.2 : 0.72 + Math.random() * 0.5;
   const sz = 0.82 + Math.random() * 0.45;
   geo.scale(sx, sy, sz);
+  // coherent undulation — neighbors move together (pass 1: per-vertex jitter
+  // tore the surface into crumpled-paper shards)
+  const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2;
   const pos = geo.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {
-    pos.setXYZ(
-      i,
-      pos.getX(i) * (0.85 + Math.random() * 0.3),
-      pos.getY(i) * (0.85 + Math.random() * 0.3),
-      pos.getZ(i) * (0.85 + Math.random() * 0.3)
-    );
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const len = Math.sqrt(x * x + y * y + z * z) || 1;
+    const nx = x / len, ny = y / len, nz = z / len;
+    const d = 1
+      + 0.16 * Math.sin(2.3 * nx + a) * Math.cos(2.1 * ny + b)
+      + 0.12 * Math.sin(2.7 * nz + a * 0.7)
+      + 0.08 * Math.cos(3.1 * nx + 2.4 * ny + b);
+    // settled base — the bottom flattens so rocks sit IN the ground
+    const floorY = -0.5 * size * sy;
+    const y2 = y * d;
+    pos.setXYZ(i, x * d, y2 < floorY ? floorY + (y2 - floorY) * 0.3 : y2, z * d);
   }
   geo.computeVertexNormals();
   const rm = rockMaps();
