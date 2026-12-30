@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { fallTexture, leafTexture, rockMaps } from "./textures";
+import { bladeMesh, leafyBlob } from "./plants";
 
 // The stage (Frank's frame): camera behind (+Z, no wall), computer wall LEFT
 // (-X), wall RIGHT (+X), sliding glass ahead (-Z) to the balcony. The balcony's
@@ -131,21 +132,21 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   // thick bushy GRASS — clumped under the trees, lifted like little mounds;
   // the middle of the balcony stays bare dirt
-  const grassBlade = new THREE.MeshStandardMaterial({ color: "#5d7a3a", map: leafTexture(), roughness: 1 });
-  const grassBlade2 = new THREE.MeshStandardMaterial({ color: "#6d8a45", map: leafTexture(), roughness: 1 });
+  const grassBlade = new THREE.MeshStandardMaterial({ color: "#5d7a3a", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
+  const grassBlade2 = new THREE.MeshStandardMaterial({ color: "#6d8a45", map: leafTexture(), roughness: 1, side: THREE.DoubleSide });
   const treeSpots: Array<[number, number]> = [[9.2, -10.1], [7.5, -11.8], [9.8, -13.2]];
   for (const [tx, tz] of treeSpots) {
     for (let g = 0; g < 4; g++) {
       const gx = tx + (Math.random() - 0.5) * 4.2;
       const gz = Math.min(tz + (Math.random() - 0.5) * 4.2, -9.3); // pruned back from the glass (it crept in by the bookshelf)
-      const mound = new THREE.Mesh(new THREE.SphereGeometry(0.6 + Math.random() * 0.5, 10, 8), new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
+      const mound = leafyBlob(0.6 + Math.random() * 0.5, new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
       mound.scale.y = 0.28;
       mound.position.set(gx, 0.16, gz);
       mound.receiveShadow = true;
       scene.add(mound);
       for (let b = 0; b < 7; b++) {
-        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.09 + Math.random() * 0.07, 0.55 + Math.random() * 0.35, 5), b % 2 ? grassBlade : grassBlade2);
-        blade.position.set(gx + (Math.random() - 0.5) * 1.25, 0.55 + Math.random() * 0.3, gz + (Math.random() - 0.5) * 1.25);
+        const blade = bladeMesh(0.55 + Math.random() * 0.35, b % 2 ? grassBlade : grassBlade2);
+        blade.position.set(gx + (Math.random() - 0.5) * 1.25, 0.28 + Math.random() * 0.12, gz + (Math.random() - 0.5) * 1.25);
         blade.rotation.set((Math.random() - 0.5) * 0.5, Math.random() * Math.PI, (Math.random() - 0.5) * 0.5);
         blade.castShadow = true;
         scene.add(blade);
@@ -285,14 +286,14 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     scene.add(r);
   }
   for (let i = 0; i < 5; i++) {
-    const moss = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random() * 0.45, 10, 8), new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
+    const moss = leafyBlob(0.5 + Math.random() * 0.45, new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
     moss.scale.y = 0.22;
     moss.position.set(-10 + Math.random() * 3.2, 0.12, -8.75 - Math.random() * 2.0);
     moss.receiveShadow = true;
     scene.add(moss);
   }
   for (let i = 0; i < 7; i++) {
-    const sprout = new THREE.Mesh(new THREE.ConeGeometry(0.1 + Math.random() * 0.07, 0.5 + Math.random() * 0.35, 5), new THREE.MeshStandardMaterial({ color: ["#6d8a45", "#8fbf6a", "#5d7a3a"][i % 3], map: leafTexture(), roughness: 0.95 }));
+    const sprout = bladeMesh(0.5 + Math.random() * 0.35, new THREE.MeshStandardMaterial({ color: ["#6d8a45", "#8fbf6a", "#5d7a3a"][i % 3], map: leafTexture(), roughness: 0.95, side: THREE.DoubleSide }), 0.3);
     sprout.position.set(-10.05 + Math.random() * 3.1, 0.3, -8.8 - Math.random() * 2.0);
     sprout.castShadow = true;
     scene.add(sprout);
@@ -390,7 +391,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   // shrubs live in the far 7-8 corner now (not growing out of the rocks)
   for (let i = 0; i < 7; i++) {
-    const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random() * 0.4, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1 }));
+    const shrub = leafyBlob(0.5 + Math.random() * 0.4, new THREE.MeshStandardMaterial({ color: i % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1 }));
     shrub.scale.y = 0.75;
     shrub.position.set(5.2 + Math.random() * 3.6, 0.5 + Math.random() * 0.3, -15.2 + Math.random() * 1.6);
     shrub.castShadow = true;
@@ -457,14 +458,14 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
 
   // more moss and shrubs around the climb
   for (let i = 0; i < 7; i++) {
-    const moss2 = new THREE.Mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.5, 10, 8), new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
+    const moss2 = leafyBlob(0.45 + Math.random() * 0.5, new THREE.MeshStandardMaterial({ color: "#5e6b3c", map: leafTexture(), roughness: 1 }));
     moss2.scale.y = 0.25;
     moss2.position.set(-10 + Math.random() * 3.6, 0.14, -9.2 - Math.random() * 2.6);
     moss2.receiveShadow = true;
     scene.add(moss2);
   }
   for (let i = 0; i < 5; i++) {
-    const shrub2 = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random() * 0.35, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1 }));
+    const shrub2 = leafyBlob(0.5 + Math.random() * 0.35, new THREE.MeshStandardMaterial({ color: i % 2 ? "#57713c" : "#49662f", map: leafTexture(), roughness: 1 }));
     shrub2.scale.y = 0.8;
     shrub2.position.set(-10.1 + Math.random() * 3.2, 0.55, -9.4 - Math.random() * 2.4);
     shrub2.castShadow = true;

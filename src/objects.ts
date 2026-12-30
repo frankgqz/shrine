@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { leafTexture } from "./textures";
+import { leafyBlob } from "./plants";
 
 // Every object is tagged with its element + sits in the placement grid
 // (see slots.ts). Furniture is ORIGINAL procedural modelling (Bruno's repo
@@ -1083,7 +1084,8 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   const garden = new THREE.Group();
   garden.add(mesh(new THREE.BoxGeometry(3.6, 0.5, 2.2), new THREE.MeshStandardMaterial({ color: "#5c4326", roughness: 1 }), 0, 0.25, 0));
   for (let i = 0; i < 7; i++) {
-    const bush = mesh(new THREE.SphereGeometry(0.45 + Math.random() * 0.4, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? "#5d7a3a" : "#49662f", map: leafTexture(), roughness: 1 }), -1.4 + Math.random() * 2.8, 0.85 + Math.random() * 0.35, -0.8 + Math.random() * 1.6);
+    const bush = leafyBlob(0.45 + Math.random() * 0.4, new THREE.MeshStandardMaterial({ color: i % 2 ? "#5d7a3a" : "#49662f", map: leafTexture(), roughness: 1 }));
+    bush.position.set(-1.4 + Math.random() * 2.8, 0.85 + Math.random() * 0.35, -0.8 + Math.random() * 1.6);
     bush.scale.y = 1.35;
     garden.add(bush);
   }
@@ -1109,7 +1111,8 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
     treeSoil.scale.y = 0.22;
     tree.add(treeSoil);
     for (let i = 0; i < 5; i++) {
-      const leaf = mesh(new THREE.SphereGeometry((1.5 - i * 0.16) * ts, 9, 7), new THREE.MeshStandardMaterial({ color: "#4d7038", map: leafTexture(), roughness: 1 }), (Math.random() - 0.5) * 1.6 * ts, (3.6 + i * 0.75) * ts, (Math.random() - 0.5) * 1.6 * ts);
+      const leaf = leafyBlob((1.5 - i * 0.16) * ts, new THREE.MeshStandardMaterial({ color: "#4d7038", map: leafTexture(), roughness: 1 }));
+      leaf.position.set((Math.random() - 0.5) * 1.6 * ts, (3.6 + i * 0.75) * ts, (Math.random() - 0.5) * 1.6 * ts);
       leaf.scale.y = 0.72;
       tree.add(leaf);
     }
