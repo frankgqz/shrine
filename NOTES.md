@@ -57,10 +57,10 @@ slot names to coordinates; press G in the app to see the grid overlaid).
 
 Camera is composed, NOT free-360 (the inspiration's feel): keys 1/2/3 jump
 between three interior views — 1 front-on facing out, 2 from the right, 3
-from the top — each with a clamped orbit around it. Keys 4/5/6/7 = the outdoor
+from the top — each with a clamped orbit around it. Keys 4-8 = the
 inspection views (2026-12-30, Frank: "so the edits done to objects outside
 can be seen more clearly"): 4 balcony deck (garden, grass, fire), 5 the
-waterfall down the cliff, 6 the trees on the right terrace, 7 outside-in at the corner garden. Hash deep-links (URL #N opens view N) make views shareable and phone-usable. New objects
+waterfall down the cliff, 6 the trees on the right terrace, 7 outside-in at the corner garden, 8 the indoor plants. Hash deep-links (URL #N opens view N) make views shareable and phone-usable. New objects
 should be placed by slot name in code comments (e.g. "lantern at top-5").
 
 ## Interactive objects (current, 2026-10-12)

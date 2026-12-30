@@ -14,10 +14,16 @@ export function leafyBlob(radius: number, material: THREE.Material): THREE.Mesh 
   for (let i = 0; i < n; i++) {
     const r = radius * (0.5 + Math.random() * 0.45);
     const g = new THREE.SphereGeometry(r, 8, 6);
+    // per-lobe squash — never a round silhouette (pass 3, 2026-12-30)
+    g.scale(1 + (Math.random() - 0.5) * 0.5, 0.7 + Math.random() * 0.6, 1 + (Math.random() - 0.5) * 0.5);
     const p = g.getAttribute("position");
     for (let v = 0; v < p.count; v++) {
-      const j = 1 + (Math.random() - 0.5) * 0.28; // lump up the surface
-      p.setXYZ(v, p.getX(v) * j, p.getY(v) * j, p.getZ(v) * j);
+      // two-frequency noise: broad lobes + fine lumps (was uniform +-14%)
+      const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
+      const broad = Math.sin(x * 2.1 + i) * Math.sin(z * 1.7 + y * 1.3) * 0.22;
+      const fine = (Math.random() - 0.5) * 0.34;
+      const k = 1 + broad + fine;
+      p.setXYZ(v, x * k, y * k, z * k);
     }
     g.computeVertexNormals();
     const ang = Math.random() * Math.PI * 2;
