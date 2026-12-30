@@ -467,6 +467,7 @@ function animate(): void {
   const flowMap = (waterSheet.material as THREE.MeshStandardMaterial).map;
   if (flowMap) flowMap.offset.y = -t * 0.22;
   for (const fm of (scene.userData.fallMaps as THREE.Texture[] | undefined ?? [])) fm.offset.y = -t * 0.22;
+  for (const fm2 of (scene.userData.fallMaps2 as THREE.Texture[] | undefined ?? [])) fm2.offset.y = -t * 0.45;
   objects.waterWheel.rotation.z += 0.014 + Math.sin(t * 2.3) * 0.006; // driven by the water
 
   // the portal breathes — faint circles merging and parting
@@ -611,6 +612,11 @@ function animate(): void {
     m.position.x = (m.userData.baseX as number) + Math.sin(t * 1.8 + (m.userData.phase as number) * 14) * 0.22;
     ((m.material as THREE.MeshBasicMaterial).opacity) = Math.sin(Math.PI * cyc) * 0.16;
     m.scale.setScalar(0.6 + cyc * 1.6);
+  }
+  // foam drifts on the water instead of sitting static
+  for (const f of (scene.userData.driftFoam as THREE.Mesh[] | undefined ?? [])) {
+    f.position.x = (f.userData.bx as number) + Math.sin(t * 0.4 + (f.userData.ph as number) * 6) * 0.12;
+    f.position.z = (f.userData.bz as number) + Math.cos(t * 0.35 + (f.userData.ph as number) * 6) * 0.12;
   }
 
   const lens = objects.lensGlow.material as THREE.MeshStandardMaterial;

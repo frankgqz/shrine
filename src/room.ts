@@ -174,6 +174,19 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     cr.castShadow = true;
     scene.add(cr);
   }
+  // rim rock trail (Frank 2026-12-31: "rocks coming down the sides" — more)
+  for (let i = 0; i < 14; i++) {
+    const rt = rock(0.22 + Math.random() * 0.5, "#8a8279", "rubble");
+    const along = i / 14;
+    if (along < 0.6) {
+      rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.55 - Math.random() * 0.5);
+    } else {
+      rt.position.set(11.7 + Math.random() * 0.5, -0.2 - Math.random() * 3.2, -18 + (along - 0.6) * 22);
+    }
+    rt.rotation.set(Math.random() * 0.7, Math.random() * Math.PI, Math.random() * 0.7);
+    rt.castShadow = true;
+    scene.add(rt);
+  }
 
   // scatter stones + moss only within the ground footprint
   // loose rocks live OUTSIDE — the balcony's 7-8 area and around the fall
@@ -505,7 +518,9 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const foam = new THREE.Mesh(new THREE.SphereGeometry(0.13 + Math.random() * 0.14, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.5, transparent: true, opacity: 0.7, emissive: "#bfe6f2", emissiveIntensity: 0.18 }));
     foam.scale.y = 0.42;
     foam.position.set(-8.55 + Math.cos(fa) * (0.62 + Math.random() * 0.4), 0.36, -10.1 + Math.sin(fa) * 0.45);
+    foam.userData.bx = foam.position.x; foam.userData.bz = foam.position.z; foam.userData.ph = Math.random();
     scene.add(foam);
+    (scene.userData.driftFoam ??= []).push(foam);
   }
 
   // ---- a little POOL at the sheet's foot — rocks around a cavity of water ----
@@ -570,13 +585,26 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   cliffFall.rotation.set(0.39, 0, 0.11); // top leans to the upper pool's lip
   scene.add(cliffFall);
   (scene.userData.fallMaps ??= []).push(cliffFallTex);
+  // second flow layer at a different speed — layered depth (Frank 2026-12-31)
+  const cliffFallTex2 = fallTexture();
+  const cliffFall2 = new THREE.Mesh(fallGeo.clone(), new THREE.MeshStandardMaterial({
+    color: "#bfe8f7", map: cliffFallTex2, transparent: true, opacity: 0.35,
+    roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.18,
+    side: THREE.DoubleSide, depthWrite: false,
+  }));
+  cliffFall2.position.set(-7.5, -4.15, -12.45); // proud of the first layer
+  cliffFall2.rotation.copy(cliffFall.rotation);
+  scene.add(cliffFall2);
+  (scene.userData.fallMaps2 ??= []).push(cliffFallTex2);
   // foam at the plunge pool — where the fall lands
   for (let i = 0; i < 15; i++) {
     const pa2 = (i / 15) * Math.PI * 2;
     const foam2 = new THREE.Mesh(new THREE.SphereGeometry(0.15 + Math.random() * 0.17, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.5, transparent: true, opacity: 0.72, emissive: "#bfe6f2", emissiveIntensity: 0.18 }));
     foam2.scale.y = 0.38;
     foam2.position.set(-7 + Math.cos(pa2) * (1.05 + Math.random() * 0.5), -8.36, -14.6 + Math.sin(pa2) * (1.05 + Math.random() * 0.5));
+    foam2.userData.bx = foam2.position.x; foam2.userData.bz = foam2.position.z; foam2.userData.ph = Math.random();
     scene.add(foam2);
+    (scene.userData.driftFoam ??= []).push(foam2);
   }
   // fall-base mist — small motes rising from the impact zone (Frank 2026-12-31)
   const mistMotes: THREE.Mesh[] = [];
