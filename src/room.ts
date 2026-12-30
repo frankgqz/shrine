@@ -68,7 +68,7 @@ function rock(size: number, color = "#8a8279", shape: "boulder" | "slab" | "rubb
   }
   geo.computeVertexNormals();
   const rm = rockMaps();
-  const tone = new THREE.Color(color).offsetHSL(0, (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.07);
+  const tone = new THREE.Color(color).offsetHSL((Math.random() - 0.5) * 0.035, (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.16);
   return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: tone, map: rm.map, bumpMap: rm.bump, bumpScale: 0.04, roughness: 0.95 }));
 }
 
@@ -182,10 +182,35 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     cr.castShadow = true;
     scene.add(cr);
   }
-  // rim rock trail (Frank 2026-12-31: "rocks coming down the sides" — more)
-  for (let i = 0; i < 14; i++) {
-    const rt = rock(0.22 + Math.random() * 0.5, "#8a8279", "rubble");
-    const along = i / 14;
+  // rim rock trail (Frank 2026-12-31: "rocks coming down the sides" — more).
+  // Pass 2: hierarchy, not a uniform scatter — one dominant anchor per run,
+  // mid fill wedged tight against it, chips in the gaps (power-law sizes).
+  for (const anchor of [[-8.2, -0.55, -18.35, 1.15], [4.6, -0.75, -18.45, 1.05], [11.85, -1.35, -14.2, 1.1]] as Array<[number, number, number, number]>) {
+    const ab = rock(anchor[3], "#8a8279", "boulder");
+    ab.position.set(anchor[0], anchor[1], anchor[2]);
+    ab.rotation.set(Math.random() * 0.5, Math.random() * Math.PI, Math.random() * 0.5);
+    ab.castShadow = true;
+    scene.add(ab);
+    for (let f = 0; f < 4; f++) {
+      const fill = rock(0.3 + Math.random() * 0.38, "#8a8279", f % 2 ? "rubble" : "boulder");
+      const ang = Math.random() * Math.PI * 2;
+      fill.position.set(anchor[0] + Math.cos(ang) * (anchor[3] * 0.75 + Math.random() * 0.5), anchor[1] - 0.12 + Math.random() * 0.35, anchor[2] + Math.sin(ang) * (anchor[3] * 0.75 + Math.random() * 0.5));
+      fill.rotation.set(Math.random() * 0.7, Math.random() * Math.PI, Math.random() * 0.7);
+      fill.castShadow = true;
+      scene.add(fill);
+    }
+    for (let c = 0; c < 5; c++) {
+      const chip = rock(0.1 + Math.random() * 0.16, "#8a8279", "rubble");
+      const ang = Math.random() * Math.PI * 2;
+      chip.position.set(anchor[0] + Math.cos(ang) * (anchor[3] + 0.3 + Math.random() * 0.7), anchor[1] - 0.25 + Math.random() * 0.4, anchor[2] + Math.sin(ang) * (anchor[3] + 0.3 + Math.random() * 0.7));
+      chip.rotation.set(Math.random() * 0.7, Math.random() * Math.PI, Math.random() * 0.7);
+      chip.castShadow = true;
+      scene.add(chip);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const along = i / 10;
+    const rt = rock(along < 0.5 ? 0.14 + Math.random() * 0.22 : 0.1 + Math.random() * 0.16, "#8a8279", "rubble");
     if (along < 0.6) {
       rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.55 - Math.random() * 0.5);
     } else {
