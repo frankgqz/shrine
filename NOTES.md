@@ -56,9 +56,12 @@ top = high. Say "mid-5" and the position is unambiguous (src/slots.ts maps
 slot names to coordinates; press G in the app to see the grid overlaid).
 
 Camera is composed, NOT free-360 (the inspiration's feel): keys 1/2/3 jump
-between three views — 1 front-on facing out, 2 from the right, 3 from the top —
-each with a clamped orbit around it. New objects should be placed by slot name
-in code comments (e.g. "lantern at top-5").
+between three interior views — 1 front-on facing out, 2 from the right, 3
+from the top — each with a clamped orbit around it. Keys 4/5/6 = the outdoor
+inspection views (2026-12-30, Frank: "so the edits done to objects outside
+can be seen more clearly"): 4 balcony deck (garden, grass, fire), 5 the
+waterfall down the cliff, 6 the trees on the right terrace. New objects
+should be placed by slot name in code comments (e.g. "lantern at top-5").
 
 ## Interactive objects (current, 2026-10-12)
 - Sliding glass (mid-4..6 band): 4 panes, dark fresnel tint. Click choreography:

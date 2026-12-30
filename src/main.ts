@@ -126,7 +126,7 @@ function drawCode(ctx: CanvasRenderingContext2D, w: number, h: number, t: number
 }
 const lights = buildLights(scene);
 
-// ---- placement grid (key G) + composed views (keys 1/2/3) ----
+// ---- placement grid (key G) + composed views (keys 1-6) ----
 const slotGrid = buildSlotGrid();
 scene.add(slotGrid);
 
@@ -135,6 +135,11 @@ const views: Record<string, View> = {
   "1": { pos: new THREE.Vector3(0, 6.2, 11), target: new THREE.Vector3(0, 3, -13) },   // front on, facing out
   "2": { pos: new THREE.Vector3(11, 8, 12), target: new THREE.Vector3(0, 2.6, -7) },   // from the right
   "3": { pos: new THREE.Vector3(8, 26, 11), target: new THREE.Vector3(0, 0, -6) },     // from the top
+  // outdoor inspection views (Frank 2026-12-30: "so the edits done to objects
+  // outside can be seen more clearly") — balcony deck, the fall, the trees
+  "4": { pos: new THREE.Vector3(3.5, 6.5, -6.5), target: new THREE.Vector3(-2.5, 0.5, -12.5) }, // balcony deck — garden, grass, fire
+  "5": { pos: new THREE.Vector3(-2.5, 2.2, -10.5), target: new THREE.Vector3(-7, -5.5, -14.6) }, // the waterfall down the cliff
+  "6": { pos: new THREE.Vector3(2, 6, -6), target: new THREE.Vector3(8, 3, -11.5) },   // the trees on the right terrace
 };
 let desired: View | null = null;
 
