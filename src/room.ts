@@ -41,20 +41,27 @@ export function nightSkyTexture(): THREE.Texture {
   return tex;
 }
 
-function rock(size: number, color = "#8a8279"): THREE.Mesh {
-  const geo = new THREE.DodecahedronGeometry(size, 1);
+function rock(size: number, color = "#8a8279", shape: "boulder" | "slab" | "rubble" = "boulder"): THREE.Mesh {
+  const geo = new THREE.DodecahedronGeometry(size, shape === "rubble" ? 0 : 1);
+  // per-rock proportions — slabs flatten, boulders vary (Frank 2026-12-31:
+  // the pile read as same-size paperweights)
+  const sx = 0.82 + Math.random() * 0.45;
+  const sy = shape === "slab" ? 0.38 + Math.random() * 0.2 : 0.72 + Math.random() * 0.5;
+  const sz = 0.82 + Math.random() * 0.45;
+  geo.scale(sx, sy, sz);
   const pos = geo.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {
     pos.setXYZ(
       i,
-      pos.getX(i) * (0.92 + Math.random() * 0.16),
-      pos.getY(i) * (0.88 + Math.random() * 0.18),
-      pos.getZ(i) * (0.92 + Math.random() * 0.16)
+      pos.getX(i) * (0.85 + Math.random() * 0.3),
+      pos.getY(i) * (0.85 + Math.random() * 0.3),
+      pos.getZ(i) * (0.85 + Math.random() * 0.3)
     );
   }
   geo.computeVertexNormals();
   const rm = rockMaps();
-  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, map: rm.map, bumpMap: rm.bump, bumpScale: 0.04, roughness: 0.95 }));
+  const tone = new THREE.Color(color).offsetHSL(0, (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.07);
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: tone, map: rm.map, bumpMap: rm.bump, bumpScale: 0.04, roughness: 0.95 }));
 }
 
 export function buildRoom(scene: THREE.Scene): THREE.Mesh {
@@ -403,8 +410,25 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // (the floating crag tower is gone — rocks live on the ground now)
 
   // ---- A SHEET OF WATER over the climb — flowing down the rocks ----
+  // Hierarchy first (Frank 2026-12-31): big base slabs + small top rubble
+  // around the established 9-zone climb — sizes must not all match.
+  for (const [bx, by, bz, bs] of [
+    [-8.2, 0.75, -10.35, 1.9], [-10.1, 0.6, -10.2, 1.6], [-6.9, 0.55, -10.15, 1.35],
+  ] as Array<[number, number, number, number]>) {
+    const slab = rock(bs, "#8a8279", "slab");
+    slab.position.set(bx, by, Math.min(bz, -9.15 - bs * 0.85)); // never through the window
+    slab.rotation.set(Math.random() * 0.35, Math.random() * Math.PI, Math.random() * 0.35);
+    slab.castShadow = true;
+    scene.add(slab);
+  }
+  for (let i = 0; i < 4; i++) {
+    const rub = rock(0.3 + Math.random() * 0.35, "#948c82", "rubble");
+    rub.position.set(-9.6 + Math.random() * 3.4, 4.6 + Math.random() * 1.6, -9.6 - Math.random() * 0.7);
+    rub.castShadow = true;
+    scene.add(rub);
+  }
   const flowTex = fallTexture();
-  const sheetGeo = new THREE.PlaneGeometry(3.8, 9.5, 12, 22);
+  const sheetGeo = new THREE.PlaneGeometry(3.4, 7, 12, 22);
   const sPos = sheetGeo.getAttribute("position");
   for (let i = 0; i < sPos.count; i++) {
     const px2 = sPos.getX(i), py2 = sPos.getY(i);
@@ -412,13 +436,23 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   sheetGeo.computeVertexNormals();
   const waterSheet = new THREE.Mesh(sheetGeo, new THREE.MeshStandardMaterial({
-    color: "#79cbe8", map: flowTex, transparent: true, opacity: 0.55,
-    roughness: 0.15, emissive: "#2f7fa0", emissiveIntensity: 0.25,
+    color: "#9fe0f5", map: flowTex, transparent: true, opacity: 0.78,
+    roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.42,
     side: THREE.DoubleSide,
   }));
-  waterSheet.position.set(-8.55, 3.35, -9.15);
-  waterSheet.rotation.z = 0.12;
+  // ON the outer rock face (z -10.62) — it used to hide behind the pile at
+  // z -9.15 from every outside angle (Frank's photo: no fall visible).
+  waterSheet.position.set(-8.55, 3.15, -10.62);
+  waterSheet.rotation.set(-0.16, 0, 0.12); // foot leans toward the pool
   scene.add(waterSheet);
+  // foam where the fall lands
+  for (let i = 0; i < 6; i++) {
+    const fa = (i / 6) * Math.PI * 2;
+    const foam = new THREE.Mesh(new THREE.SphereGeometry(0.3 + Math.random() * 0.22, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.4, transparent: true, opacity: 0.85, emissive: "#bfe6f2", emissiveIntensity: 0.35 }));
+    foam.scale.y = 0.32;
+    foam.position.set(-8.55 + Math.cos(fa) * (0.7 + Math.random() * 0.45), 0.42, -10.1 + Math.sin(fa) * 0.5);
+    scene.add(foam);
+  }
 
   // ---- a little POOL at the sheet's foot — rocks around a cavity of water ----
   for (let i = 0; i < 8; i++) {
