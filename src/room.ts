@@ -95,7 +95,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       const edge = Math.min(w / 2 - Math.abs(px), d / 2 - Math.abs(py));
       const round = Math.min(1, Math.max(0, edge / 1.6));
       const n = Math.sin(px * 0.55 + seed) * 0.22 + Math.cos(py * 0.7 + seed * 2) * 0.18 + Math.sin((px + py) * 1.1 + seed) * 0.1;
-      pos.setZ(i, n * round);
+      pos.setZ(i, n * round - (1 - round) * 0.5);  // edge curls down — no paper-thin lip (Frank 2026-12-31)
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, soilMat);
@@ -540,9 +540,12 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   const fPos = fallGeo.getAttribute("position");
   for (let i = 0; i < fPos.count; i++) {
     const px3 = fPos.getX(i), py3 = fPos.getY(i);
-    // wider at the bottom (erosion fan), narrower at the lip
+    // wider at the bottom (erosion fan), narrower at the lip; the x-wobble
+    // braids the sheet into strands and feathers the edges (Frank 2026-12-31)
     const t3 = (py3 + 4.6) / 9.2;
-    fPos.setX(i, px3 * (1.22 - 0.5 * t3));
+    const edge = Math.abs(px3) / 1.6;
+    const braid = Math.sin(py3 * 0.85 + px3 * 1.7) * 0.34 + Math.sin(py3 * 1.9 + 2.1) * 0.16;
+    fPos.setX(i, px3 * (1.22 - 0.5 * t3) * (1 - edge * 0.16) + braid * (0.35 + 0.65 * (1 - edge)));
     fPos.setZ(i, Math.sin(px3 * 2.3 + py3 * 0.5) * 0.3 + Math.cos(py3 * 1.5) * 0.26 + (Math.random() - 0.5) * 0.12);
   }
   fallGeo.computeVertexNormals();
@@ -563,6 +566,19 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     foam2.position.set(-7 + Math.cos(pa2) * (1.05 + Math.random() * 0.5), -8.36, -14.6 + Math.sin(pa2) * (1.05 + Math.random() * 0.5));
     scene.add(foam2);
   }
+  // fall-base mist — small motes rising from the impact zone (Frank 2026-12-31)
+  const mistMotes: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i++) {
+    const mote = new THREE.Mesh(new THREE.SphereGeometry(0.16 + Math.random() * 0.18, 7, 5), new THREE.MeshBasicMaterial({ color: "#dff2f7", transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    mote.position.set(-7.4 + (Math.random() - 0.5) * 2.4, -8.2 + Math.random() * 1.2, -13.6 + (Math.random() - 0.5) * 1.8);
+    mote.userData.baseX = mote.position.x;
+    mote.userData.baseY = mote.position.y;
+    mote.userData.phase = Math.random();
+    mote.userData.drift = 1.6 + Math.random() * 1.2;
+    mistMotes.push(mote);
+    scene.add(mote);
+  }
+  scene.userData.mistMotes = mistMotes;
 
   // more moss and shrubs around the climb
   for (let i = 0; i < 10; i++) {

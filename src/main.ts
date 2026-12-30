@@ -604,6 +604,14 @@ function animate(): void {
     r.rotation.y += 0.0018 + i * 0.0004;
     r.rotation.x = Math.sin(t * 0.22 + (r.userData.phase as number)) * 0.1;
   });
+  // fall-base mist — rising motes with squiggly paths, fading at the top
+  for (const m of (scene.userData.mistMotes as THREE.Mesh[] | undefined ?? [])) {
+    const cyc = (t * 0.22 + (m.userData.phase as number)) % 1;
+    m.position.y = (m.userData.baseY as number) + cyc * (m.userData.drift as number);
+    m.position.x = (m.userData.baseX as number) + Math.sin(t * 1.8 + (m.userData.phase as number) * 14) * 0.22;
+    ((m.material as THREE.MeshBasicMaterial).opacity) = Math.sin(Math.PI * cyc) * 0.16;
+    m.scale.setScalar(0.6 + cyc * 1.6);
+  }
 
   const lens = objects.lensGlow.material as THREE.MeshStandardMaterial;
   lens.emissiveIntensity += ((projectorOn ? 2.2 : 0.05) - lens.emissiveIntensity) * 0.08;
