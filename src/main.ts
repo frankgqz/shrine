@@ -8,6 +8,8 @@ import "./style.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#scene")!;
 const labelEl = document.querySelector<HTMLDivElement>("#label")!;
+const camReadoutEl = document.querySelector<HTMLDivElement>("#camreadout")!;
+let camReadoutOn = false;
 
 // a small in-world popover before leaving the shrine
 let navConfirmEl: HTMLDivElement | null = null;
@@ -149,15 +151,18 @@ let desired: View | null = null;
 // deep-link views (2026-12-30): shrine.gqz.app/#4 opens the balcony deck view
 // directly — shareable, and the only way in on phones (no number keys). The
 // camera starts AT the view (no glide), so captures are deterministic too.
-const hashView = views[location.hash.replace("#", "")];
+const hashMatch = location.hash.match(/^#(\d+)(c)?$/);
+const hashView = hashMatch ? views[hashMatch[1]] : undefined;
 if (hashView) {
   camera.position.copy(hashView.pos);
   controls.target.copy(hashView.target);
   controls.update();
 }
+if (hashMatch?.[2]) camReadoutOn = true;
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "g" || e.key === "G") slotGrid.visible = !slotGrid.visible;
+  if (e.key === "c" || e.key === "C") camReadoutOn = !camReadoutOn;
   if (e.key === "l" || e.key === "L") night = !night;
   const v = views[e.key];
   if (v) desired = v;
@@ -644,6 +649,13 @@ function animate(): void {
       labelEl.style.opacity = "0";
       canvas.style.cursor = "grab";
     }
+  }
+  // camera readout (key C) — the pose as a paste-ready views-dict line
+  camReadoutEl.style.opacity = camReadoutOn ? "1" : "0";
+  if (camReadoutOn) {
+    const r2 = (n: number) => n.toFixed(2);
+    camReadoutEl.textContent =
+      `camera pose — C toggles\n{ pos: new THREE.Vector3(${r2(camera.position.x)}, ${r2(camera.position.y)}, ${r2(camera.position.z)}), target: new THREE.Vector3(${r2(controls.target.x)}, ${r2(controls.target.y)}, ${r2(controls.target.z)}) },`;
   }
 
   controls.update();

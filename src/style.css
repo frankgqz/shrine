@@ -8,6 +8,14 @@ html, body, #app { width: 100%; height: 100%; overflow: hidden; background: #1a1
   color: #f5ead9; background: rgba(30, 22, 16, 0.82); opacity: 0;
   transition: opacity 0.18s ease; pointer-events: none;
 }
+#camreadout {
+  position: fixed; left: 12px; top: 12px;
+  padding: 8px 12px; border-radius: 10px;
+  font: 500 12px/1.5 system-ui, sans-serif;
+  color: #f5ead9; background: rgba(30, 22, 16, 0.82);
+  white-space: pre; opacity: 0; transition: opacity 0.18s ease;
+  pointer-events: none;
+}
 #caption {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
   font: 400 12px/1 system-ui, sans-serif; color: rgba(245, 234, 217, 0.55);
