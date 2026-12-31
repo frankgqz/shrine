@@ -151,11 +151,13 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const g = new THREE.BoxGeometry(cw, ch, cd, 8, 8, 8);
     const gp = g.getAttribute("position");
     const s = bi * 2.13 + 1.7;
+    // thin blocks displace less — the 2-wide wing spiked shard artifacts
+    const amp = Math.min(1, Math.min(cw, cd) / 10);
     for (let i = 0; i < gp.count; i++) {
       const vx = gp.getX(i), vy = gp.getY(i), vz = gp.getZ(i);
-      const n = Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
+      const n = amp * (Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
         + Math.cos(vy * 0.23 + vz * 0.31 + s * 1.6) * 0.2
-        + Math.sin(vz * 0.41 + vx * 0.19 + s * 0.7) * 0.16;
+        + Math.sin(vz * 0.41 + vx * 0.19 + s * 0.7) * 0.16);
       // top faces stay under the floor line (2026-12-31: bulge was poking
       // dirt up through the room floor — "the cut extends into the room")
       const dy = vy > ch / 2 - 0.5 ? Math.min(n * 0.85, 0.02) : n * 0.85;
@@ -211,6 +213,18 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // corner showed in close-ups) — same displaced treatment as the canyon walls
   addWall(17.5, 16, 3.25, -8.05, -18.82, Math.PI, 11.3);  // right mass front face
   addWall(2, 16, -11, -8.05, -18.82, Math.PI, 13.9);      // left wing front face
+  addWall(24, 16, 0, -8.05, 8.42, 0, 15.1);                  // back face
+  addWall(27, 16, 12.07, -8.05, -5.2, Math.PI / 2, 17.3);    // east face
+  addWall(27, 16, -12.07, -8.05, -5.2, -Math.PI / 2, 19.1);  // west face
+  // edge scree — breaks the straight rim line on the bare side strips
+  for (let i = 0; i < 12; i++) {
+    const east = i % 2 === 0;
+    const sc = rock(0.14 + Math.random() * 0.3, "#8a8279", "rubble");
+    sc.position.set(east ? 11.2 + Math.random() * 0.7 : -11.2 - Math.random() * 0.7, -0.02, -17 + Math.random() * 7.5);
+    sc.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, Math.random() * 0.6);
+    sc.castShadow = true;
+    scene.add(sc);
+  }
   // notch-mouth corner rubble — breaks the straight vertical cut edges
   for (const [cx3, cy3, cz3] of [[-5.55, -0.4, -18.1], [-5.5, -2.6, -17.6], [-5.55, -5.2, -18.2], [-9.95, -0.5, -18.0], [-10, -2.8, -17.5], [-9.95, -5.4, -18.1]] as Array<[number, number, number]>) {
     const cr = rock(0.3 + Math.random() * 0.55, "#8a8279", "rubble");
