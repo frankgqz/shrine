@@ -422,10 +422,10 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
 
   // rocks stacked HIGH up the LEFT glass — the 9-zone climb, touching the window
   for (const [ox, oy, oz, os] of [
-    [-9.45, 0.75, -10.05, 1.2], [-8.55, 1.7, -9.9, 1.05], [-9.2, 2.75, -9.8, 0.95],
-    [-8.35, 3.65, -9.72, 0.88], [-9.35, 4.55, -9.65, 0.8], [-8.6, 5.4, -9.55, 0.72],
-    [-9.55, 6.15, -9.45, 0.62], [-8.1, 0.85, -10.15, 1.05], [-9.85, 3.35, -9.95, 0.78],
-    [-8.1, 4.75, -9.75, 0.68], [-7.45, 1.05, -10.0, 1.3], [-7.3, 2.35, -10.15, 0.95],
+    [-9.5, 0.7, -10.05, 1.0], [-8.9, 1.6, -9.95, 0.85], [-9.35, 2.7, -9.85, 0.8],
+    [-8.75, 3.6, -9.8, 0.75], [-9.45, 4.5, -9.72, 0.7], [-8.95, 5.35, -9.68, 0.62],
+    [-9.55, 6.1, -9.6, 0.55], [-8.2, 0.85, -10.2, 0.9], [-9.8, 3.35, -9.95, 0.7],
+    [-8.35, 4.75, -9.8, 0.6], [-6.95, 1.05, -10.1, 0.95], [-6.9, 2.35, -10.25, 0.8],
   ] as Array<[number, number, number, number]>) {
     const r = rock(os, ["#8a8279", "#948c82", "#7d7770"][Math.floor(Math.random() * 3)]);
     r.position.set(ox, oy, Math.min(oz, -8.95 - os * 0.85)); // never through the window
@@ -627,7 +627,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.28,
     side: THREE.DoubleSide,
   }));
-  cliffFall.position.set(-7.5, -4.15, -12.65);
+  cliffFall.position.set(-7.5, -3.85, -12.9);
+  cliffFall.scale.set(1, 1.06, 1);
   cliffFall.rotation.set(0.39, 0, 0.11); // top leans to the upper pool's lip
   scene.add(cliffFall);
   (scene.userData.fallMaps ??= []).push(cliffFallTex);
@@ -638,7 +639,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.18,
     side: THREE.DoubleSide, depthWrite: false,
   }));
-  cliffFall2.position.set(-7.5, -4.15, -12.45); // proud of the first layer
+  cliffFall2.position.set(-7.5, -3.85, -12.72); // proud of the first layer
+  cliffFall2.scale.set(1, 1.06, 1);
   cliffFall2.rotation.copy(cliffFall.rotation);
   scene.add(cliffFall2);
   (scene.userData.fallMaps2 ??= []).push(cliffFallTex2);
