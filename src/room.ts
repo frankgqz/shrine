@@ -104,6 +104,11 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       const round = Math.min(1, Math.max(0, edge / 1.6));
       const n = Math.sin(px * 0.55 + seed) * 0.22 + Math.cos(py * 0.7 + seed * 2) * 0.18 + Math.sin((px + py) * 1.1 + seed) * 0.1;
       pos.setZ(i, n * round - (1 - round) * 0.5);  // edge curls down — no paper-thin lip (Frank 2026-12-31)
+      // outline wander — dirt edges are not rectangles (Frank 2026-12-31
+      // "nature is not square"); grows toward the boundary
+      const wander = 1 - round;
+      pos.setX(i, px + wander * (Math.sin(py * 0.8 + seed * 1.7) * 0.35 + Math.sin(py * 2.2 + seed) * 0.18));
+      pos.setY(i, py + wander * (Math.cos(px * 0.7 + seed * 2.3) * 0.35 + Math.cos(px * 1.9 + seed) * 0.18));
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, soilMat);
@@ -129,17 +134,31 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // The cliff mass is cut by the waterfall CANYON at slot 9 (the terrain's
   // "waterfall cut"): right mass + left wing + the fill behind the canyon +
   // its floor. One solid box buried the plunge pool and any fall (2026-12-31).
-  for (const [cw, ch, cd, cx, cy, cz] of [
+  const cliffBlocks: Array<[number, number, number, number, number, number]> = [
     [17.5, 16, 27, 3.25, -8.05, -5.2],        // right mass (x -5.5..12)
     [2, 16, 27, -11, -8.05, -5.2],            // left wing (x -12..-10)
     [4.5, 16, 18.8, -7.75, -8.05, -1.05],     // behind the canyon (z -10.5..8.35)
     [4.5, 7.3, 8.25, -7.75, -12.35, -14.625], // canyon floor, top at y -8.7
-  ] as Array<[number, number, number, number, number, number]>) {
-    const cliff = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), cliffMat);
+  ];
+  cliffBlocks.forEach(([cw, ch, cd, cx, cy, cz], bi) => {
+    // shaped mass, not a box (Frank 2026-12-31: "nature is not square") —
+    // subdivided + coherent displacement so faces and edges wander
+    const g = new THREE.BoxGeometry(cw, ch, cd, 8, 8, 8);
+    const gp = g.getAttribute("position");
+    const s = bi * 2.13 + 1.7;
+    for (let i = 0; i < gp.count; i++) {
+      const vx = gp.getX(i), vy = gp.getY(i), vz = gp.getZ(i);
+      const n = Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
+        + Math.cos(vy * 0.23 + vz * 0.31 + s * 1.6) * 0.2
+        + Math.sin(vz * 0.41 + vx * 0.19 + s * 0.7) * 0.16;
+      gp.setXYZ(i, vx + n, vy + n * 0.85, vz + n);
+    }
+    g.computeVertexNormals();
+    const cliff = new THREE.Mesh(g, cliffMat);
     cliff.position.set(cx, cy, cz);
     cliff.receiveShadow = true;
     scene.add(cliff);
-  }
+  });
   // Canyon WALLS — displaced panels over the box faces (the "proper canyon":
   // erosion, not square dirt). Noise grows toward the rim so the top edge
   // breaks up while the channel stays tight at the bottom.
