@@ -96,7 +96,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // missing: the waterfall cut at slot 9, and the outer band at 7-8 where a
   // glass walkway hangs over the drop. Ground is displaced + organic.
   const makeTerrain = (w: number, d: number, x: number, z: number, seed: number) => {
-    const geo = new THREE.PlaneGeometry(w, d, 14, 14);
+    const geo = new THREE.PlaneGeometry(w, d, 24, 24);
     const pos = geo.getAttribute("position");
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i), py = pos.getY(i);
@@ -107,8 +107,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       // outline wander — dirt edges are not rectangles (Frank 2026-12-31
       // "nature is not square"); grows toward the boundary
       const wander = 1 - round;
-      pos.setX(i, px + wander * (Math.sin(py * 0.8 + seed * 1.7) * 0.35 + Math.sin(py * 2.2 + seed) * 0.18));
-      pos.setY(i, py + wander * (Math.cos(px * 0.7 + seed * 2.3) * 0.35 + Math.cos(px * 1.9 + seed) * 0.18));
+      pos.setX(i, px + wander * (Math.sin(py * 0.42 + seed * 1.7) * 0.38 + Math.sin(py * 1.05 + seed) * 0.14));
+      pos.setY(i, py + wander * (Math.cos(px * 0.38 + seed * 2.3) * 0.38 + Math.cos(px * 0.95 + seed) * 0.14));
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, soilMat);
@@ -163,13 +163,23 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // erosion, not square dirt). Noise grows toward the rim so the top edge
   // breaks up while the channel stays tight at the bottom.
   const addWall = (w: number, h: number, px: number, py: number, pz: number, ry: number, seed: number) => {
-    const geo = new THREE.PlaneGeometry(w, h, 14, 14);
+    const geo = new THREE.PlaneGeometry(w, h, 18, 18);
     const wp = geo.getAttribute("position");
     for (let i = 0; i < wp.count; i++) {
       const wx = wp.getX(i), wy = wp.getY(i);
       const ty = (wy + h / 2) / h;
-      const n = Math.sin(wx * 1.15 + seed) * 0.34 + Math.cos(wy * 0.8 + seed * 2) * 0.3 + (Math.random() - 0.5) * 0.34;
+      // coherent wobble (per-vertex random made the rim saw-tooth — same
+      // crumpled-paper disease the rocks had)
+      const n = Math.sin(wx * 1.15 + seed) * 0.34 + Math.cos(wy * 0.8 + seed * 2) * 0.3
+        + Math.sin(wx * 2.7 + wy * 2.2 + seed * 1.9) * 0.17;
       wp.setZ(i, n * (0.35 + ty * 0.75));
+      // border wander — the silhouette is not a rectangle either
+      const eD = Math.min(w / 2 - Math.abs(wx), h / 2 - Math.abs(wy));
+      const e = Math.max(0, 1 - eD / 0.5);
+      if (e > 0) {
+        wp.setX(i, wx + e * (Math.sin(wy * 0.75 + seed) * 0.2 + Math.sin(wy * 1.9 + seed * 2) * 0.1));
+        wp.setY(i, wy + e * (Math.cos(wx * 0.65 + seed) * 0.2 + Math.cos(wx * 1.6 + seed * 2) * 0.1));
+      }
     }
     geo.computeVertexNormals();
     const wall = new THREE.Mesh(geo, cliffMat);
