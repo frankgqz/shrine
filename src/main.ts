@@ -619,7 +619,7 @@ function animate(): void {
     const cyc = (t * 0.22 + (m.userData.phase as number)) % 1;
     m.position.y = (m.userData.baseY as number) + cyc * (m.userData.drift as number);
     m.position.x = (m.userData.baseX as number) + Math.sin(t * 1.8 + (m.userData.phase as number) * 14) * 0.22;
-    ((m.material as THREE.MeshBasicMaterial).opacity) = Math.sin(Math.PI * cyc) * 0.16;
+    ((m.material as THREE.MeshBasicMaterial).opacity) = Math.sin(Math.PI * cyc) * 0.1;
     m.scale.setScalar(0.6 + cyc * 1.6);
   }
   // foam drifts on the water instead of sitting static

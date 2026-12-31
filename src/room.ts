@@ -656,8 +656,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   // fall-base mist — small motes rising from the impact zone (Frank 2026-12-31)
   const mistMotes: THREE.Mesh[] = [];
-  for (let i = 0; i < 12; i++) {
-    const mote = new THREE.Mesh(new THREE.SphereGeometry(0.16 + Math.random() * 0.18, 7, 5), new THREE.MeshBasicMaterial({ color: "#dff2f7", transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  for (let i = 0; i < 24; i++) {
+    const mote = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.09, 7, 5), new THREE.MeshBasicMaterial({ color: "#dff2f7", transparent: true, opacity: 0, depthWrite: false, fog: false }));
     mote.position.set(-7.4 + (Math.random() - 0.5) * 2.4, -8.2 + Math.random() * 1.2, -13.6 + (Math.random() - 0.5) * 1.8);
     mote.userData.baseX = mote.position.x;
     mote.userData.baseY = mote.position.y;

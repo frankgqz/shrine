@@ -127,7 +127,7 @@ export function cliffFaceTexture(): THREE.CanvasTexture {
   // horizontal strata bands — wavy sediment layers
   for (let y = 0; y < 256;) {
     const h = 11 + rnd() * 25;
-    const v = Math.round(217 * (0.8 + rnd() * 0.32));
+    const v = Math.round(217 * (0.68 + rnd() * 0.5));
     ctx.fillStyle = "rgb(" + v + "," + Math.round(v * 0.96) + "," + Math.round(v * 0.9) + ")";
     ctx.beginPath();
     ctx.moveTo(0, y);
@@ -136,16 +136,20 @@ export function cliffFaceTexture(): THREE.CanvasTexture {
     for (let x = 256; x >= 0; x -= 16) ctx.lineTo(x, y + h + Math.sin(x * 0.04 + rnd() * 6) * 4);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = "rgba(60,48,38,0.18)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke(); // layer boundary — sediment seam, not smooth mud
     y += h;
   }
   // vertical erosion streaks
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 26; i++) {
     const x = rnd() * 256;
-    ctx.strokeStyle = rnd() > 0.5 ? "rgba(70,58,46,0.16)" : "rgba(255,246,230,0.12)";
-    ctx.lineWidth = 1 + rnd() * 3.2;
+    const y0 = rnd() * 180;
+    ctx.strokeStyle = rnd() > 0.5 ? "rgba(70,58,46,0.09)" : "rgba(255,246,230,0.07)";
+    ctx.lineWidth = 1 + rnd() * 2;
     ctx.beginPath();
-    ctx.moveTo(x, rnd() * 60);
-    ctx.bezierCurveTo(x + (rnd() - 0.5) * 12, 90, x + (rnd() - 0.5) * 12, 170, x + (rnd() - 0.5) * 16, 256);
+    ctx.moveTo(x, y0);
+    ctx.bezierCurveTo(x + (rnd() - 0.5) * 10, y0 + 30, x + (rnd() - 0.5) * 10, y0 + 60, x + (rnd() - 0.5) * 14, Math.min(256, y0 + 60 + rnd() * 60));
     ctx.stroke();
   }
   // speckle
