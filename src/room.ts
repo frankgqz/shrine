@@ -457,12 +457,12 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     scene.add(sprout);
   }
 
-  // rocks stacked HIGH up the LEFT glass — the 9-zone climb, touching the window
+  // grounded TALUS against the LEFT glass — rocks rest on rocks, nothing
+  // floats (Frank 2026-12-31: "right now there's floating rocks")
   for (const [ox, oy, oz, os] of [
-    [-9.5, 0.7, -10.05, 1.0], [-8.9, 1.6, -9.95, 0.85], [-9.35, 2.7, -9.85, 0.8],
-    [-8.75, 3.6, -9.8, 0.75], [-9.45, 4.5, -9.72, 0.7], [-8.95, 5.35, -9.68, 0.62],
-    [-9.55, 6.1, -9.6, 0.55], [-8.2, 0.85, -10.2, 0.9], [-9.8, 3.35, -9.95, 0.7],
-    [-8.35, 4.75, -9.8, 0.6], [-6.95, 1.05, -10.1, 0.95], [-6.9, 2.35, -10.25, 0.8],
+    [-9.5, 0.55, -10.05, 1.0], [-8.2, 0.5, -10.2, 0.9], [-6.95, 0.55, -10.1, 0.95],
+    [-8.9, 1.15, -9.95, 0.85], [-9.35, 1.25, -9.85, 0.8], [-7.35, 1.1, -10.15, 0.8],
+    [-9.45, 1.95, -9.75, 0.7], [-8.35, 1.85, -9.85, 0.68], [-9.55, 2.55, -9.7, 0.55],
   ] as Array<[number, number, number, number]>) {
     const r = rock(os, ["#8a8279", "#948c82", "#7d7770"][Math.floor(Math.random() * 3)]);
     r.position.set(ox, oy, Math.min(oz, -8.95 - os * 0.85)); // never through the window
@@ -714,7 +714,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     scene.add(moss2);
   }
   // crevice moss climbing the rock stack — tiny tufts tucked on the faces
-  for (const [cx2, cy2, cz2] of [[-9.2, 1.6, -9.85], [-8.5, 2.8, -9.8], [-9.35, 3.9, -9.72], [-8.25, 4.9, -9.7], [-9.5, 5.6, -9.6], [-7.6, 1.7, -9.95]] as Array<[number, number, number]>) {
+  for (const [cx2, cy2, cz2] of [[-9.2, 1.2, -9.85], [-8.5, 1.55, -9.8], [-9.35, 1.85, -9.72], [-8.25, 2.15, -9.7], [-9.5, 2.5, -9.6], [-7.6, 1.15, -9.95]] as Array<[number, number, number]>) {
     const tuft = leafyBlob(0.22 + Math.random() * 0.16, new THREE.MeshStandardMaterial({ color: "#556434", map: leafTexture(), roughness: 1 }));
     tuft.scale.y = 0.35;
     tuft.position.set(cx2, cy2, cz2);
