@@ -107,8 +107,13 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       // outline wander — dirt edges are not rectangles (Frank 2026-12-31
       // "nature is not square"); grows toward the boundary
       const wander = 1 - round;
-      pos.setX(i, px + wander * (Math.sin(py * 0.42 + seed * 1.7) * 0.38 + Math.sin(py * 1.05 + seed) * 0.14));
-      pos.setY(i, py + wander * (Math.cos(px * 0.38 + seed * 2.3) * 0.38 + Math.cos(px * 0.95 + seed) * 0.14));
+      // seam damp: full wander at the outer/canyon edges, zero at the room
+      // seam (worldZ = z - py after the plate rotation) — the cut must not
+      // creep under the glass (Frank 2026-12-31)
+      const seam = Math.min(1, Math.max(0, (-(z - py) - 10.4) / 1.2));
+      const w2 = wander * seam;
+      pos.setX(i, px + w2 * (Math.sin(py * 0.42 + seed * 1.7) * 0.38 + Math.sin(py * 1.05 + seed) * 0.14));
+      pos.setY(i, py + w2 * (Math.cos(px * 0.38 + seed * 2.3) * 0.38 + Math.cos(px * 0.95 + seed) * 0.14));
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, soilMat);
@@ -151,7 +156,10 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       const n = Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
         + Math.cos(vy * 0.23 + vz * 0.31 + s * 1.6) * 0.2
         + Math.sin(vz * 0.41 + vx * 0.19 + s * 0.7) * 0.16;
-      gp.setXYZ(i, vx + n, vy + n * 0.85, vz + n);
+      // top faces stay under the floor line (2026-12-31: bulge was poking
+      // dirt up through the room floor — "the cut extends into the room")
+      const dy = vy > ch / 2 - 0.5 ? Math.min(n * 0.85, 0.02) : n * 0.85;
+      gp.setXYZ(i, vx + n, vy + dy, vz + n);
     }
     g.computeVertexNormals();
     const cliff = new THREE.Mesh(g, cliffMat);
