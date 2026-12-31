@@ -160,7 +160,9 @@ export function cliffFaceTexture(): THREE.CanvasTexture {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  // mirrored repeat: adjacent tiles meet continuously — plain repeat showed
+  // hairline tile seams across the big cliff faces (Frank 2026-12-31)
+  tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;
   return tex;
 }
 
