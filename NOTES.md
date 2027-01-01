@@ -10,6 +10,16 @@ fire / air / space) tagged on every object. Repo + live: shrine.gqz.app.
  with damping (auto-rotate off). "Isometric" is achieved with perspective,
  not ortho — matches the reference project's feel.
 
+## Frank's asks (transcribed)
+· Brief (Frank 2026-10-11): isometric balcony-room, five elements
+ (earth/water/fire/air/space) each owning a corner — feature table in
+ NOTES.md. "More nature than a room usually gets."
+· Placement language (Frank 2026-10-11): 3x3x3 slot grid, "mid-5" style
+ names; new objects placed by slot name in code comments.
+· Camera is composed views, NOT free-360 orbit — the inspiration's
+ feel.
+· public/audio song = commercial remix exposure, Frank's call accepted.
+
 ## Element architecture (the project's spine)
 Every object group is tagged `userData: { element, label }` with element in
 earth | water | fire | air | space (Frank's five-element table — see the
