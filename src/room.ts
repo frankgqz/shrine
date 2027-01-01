@@ -135,7 +135,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // carries the geology, the bump keeps the granite grain
   const cliffStrata = cliffFaceTexture();
   cliffStrata.repeat.set(4, 2.5);
-  const cliffMat = new THREE.MeshStandardMaterial({ color: "#77624e", map: cliffStrata, bumpMap: cliffBump, bumpScale: 0.35, roughness: 1 });
+  const cliffMat = new THREE.MeshStandardMaterial({ color: "#77624e", map: cliffStrata, bumpMap: cliffBump, bumpScale: 0.35, roughness: 1, emissive: "#2b2118", emissiveIntensity: 0.35 }); // bounce lift — shadow sides stay readable
   // The cliff mass is cut by the waterfall CANYON at slot 9 (the terrain's
   // "waterfall cut"): right mass + left wing + the fill behind the canyon +
   // its floor. One solid box buried the plunge pool and any fall (2026-12-31).
@@ -152,7 +152,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const gp = g.getAttribute("position");
     const s = bi * 2.13 + 1.7;
     // thin blocks displace less — the 2-wide wing spiked shard artifacts
-    const amp = Math.min(1, Math.min(cw, cd) / 10) * (bi === 0 ? 1.45 : 1); // right mass: kill the box (Frank 2027-01-01)
+    const amp = Math.min(1, Math.min(cw, cd) / 10) * (bi <= 1 ? 1.45 : 1); // right mass + left wing: kill the box (Frank 2027-01-01)
     for (let i = 0; i < gp.count; i++) {
       const vx = gp.getX(i), vy = gp.getY(i), vz = gp.getZ(i);
       const n = amp * (Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
@@ -183,9 +183,10 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
       const n = Math.sin(wx * 1.15 + seed) * 0.34 + Math.cos(wy * 0.8 + seed * 2) * 0.3
         + Math.sin(wx * 2.7 + wy * 2.2 + seed * 1.9) * 0.17;
       wp.setZ(i, n * (0.35 + ty * 0.75));
-      // border wander — the silhouette is not a rectangle either
+      // border wander — the silhouette is not a rectangle either. Thin panels
+      // wander less: the 2-wide wing's flange was the dangling sliver (2027-01-01)
       const eD = Math.min(w / 2 - Math.abs(wx), h / 2 - Math.abs(wy));
-      const e = Math.max(0, 1 - eD / 0.5);
+      const e = Math.max(0, 1 - eD / 0.5) * Math.min(1, w / 8);
       if (e > 0) {
         wp.setX(i, wx + e * (Math.sin(wy * 0.75 + seed) * 0.2 + Math.sin(wy * 1.9 + seed * 2) * 0.1));
         wp.setY(i, wy + e * (Math.cos(wx * 0.65 + seed) * 0.2 + Math.cos(wx * 1.6 + seed * 2) * 0.1));
@@ -214,6 +215,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   addWall(17.5, 16, 3.25, -8.05, -18.82, Math.PI, 11.3);  // right mass front face
   addWall(2, 16, -11, -8.05, -18.82, Math.PI, 13.9);      // left wing front face
   addWall(27, 16, 12.02, -8.05, -5.2, Math.PI / 2, 17.3); // right mass outer side
+  addWall(27, 16, -12.02, -8.05, -5.2, -Math.PI / 2, 19.7); // left wing outer side — reshape the dirt (Frank 2027-01-01)
   // rim scatter — half-sunk boulders + bushes breaking the mass's straight
   // top edge and its 90-degree corner ("this 3d rectangular bit", Frank 2027-01-01)
   for (let i = 0; i < 13; i++) {
@@ -233,16 +235,16 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // FACE CHIPS — slabs half-sunk into the outer faces ("still boxy" fix,
   // Frank's frame 2027-01-01): break the flat plane with embedded stone
   for (let i = 0; i < 10; i++) {
-    const chip = rock(0.55 + Math.random() * 0.75, "#8a8279", "slab");
-    chip.position.set(-4.8 + Math.random() * 15.6, -1.1 - Math.random() * 12.8, -18.62);
+    const chip = rock(0.55 + Math.random() * 0.75, "#7b6b58", "slab");
+    chip.position.set(-4.8 + Math.random() * 15.6, -1.1 - Math.random() * 12.8, -18.45);
     chip.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.35);
     chip.castShadow = true;
     chip.receiveShadow = true;
     scene.add(chip);
   }
   for (let i = 0; i < 7; i++) {
-    const chip2 = rock(0.55 + Math.random() * 0.75, "#8a8279", "slab");
-    chip2.position.set(11.92, -1.1 - Math.random() * 12.8, -16.5 + Math.random() * 18);
+    const chip2 = rock(0.55 + Math.random() * 0.75, "#7b6b58", "slab");
+    chip2.position.set(11.75, -1.1 - Math.random() * 12.8, -16.5 + Math.random() * 18);
     chip2.rotation.set((Math.random() - 0.5) * 0.35, Math.PI / 2 + (Math.random() - 0.5) * 0.5, Math.PI / 2 + (Math.random() - 0.5) * 0.35);
     chip2.castShadow = true;
     chip2.receiveShadow = true;
@@ -390,7 +392,20 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
 
   // ---- Walls at the cube edges, ~20% taller (9.6) ----
-  const plaster = new THREE.MeshStandardMaterial({ color: "#e8d8bd", roughness: 0.9 });
+  const plasCan = document.createElement("canvas");
+  plasCan.width = plasCan.height = 128;
+  const plasCtx = plasCan.getContext("2d")!;
+  plasCtx.fillStyle = "#ffffff";
+  plasCtx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 260; i++) {
+    plasCtx.fillStyle = "rgba(" + (Math.random() > 0.5 ? "214,196,166" : "255,251,242") + "," + (0.03 + Math.random() * 0.05).toFixed(3) + ")";
+    plasCtx.beginPath();
+    plasCtx.arc(Math.random() * 128, Math.random() * 128, 4 + Math.random() * 13, 0, Math.PI * 2);
+    plasCtx.fill();
+  }
+  const plasTex = new THREE.CanvasTexture(plasCan);
+  plasTex.colorSpace = THREE.SRGBColorSpace;
+  const plaster = new THREE.MeshStandardMaterial({ color: "#e8d8bd", map: plasTex, roughness: 0.9 });
   const beamMat = new THREE.MeshStandardMaterial({ color: "#6e4a2c", roughness: 0.8 });
   const metalPostMat = new THREE.MeshStandardMaterial({ color: "#4a4a52", roughness: 0.45, metalness: 0.6 });
   const stoneChannelMat = new THREE.MeshStandardMaterial({ color: "#8d7a66", roughness: 0.95 });
