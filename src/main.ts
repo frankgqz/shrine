@@ -146,6 +146,11 @@ const views: Record<string, View> = {
   "8": { pos: new THREE.Vector3(0, 3.5, 3.5), target: new THREE.Vector3(-8, 1.2, -2) },   // indoor: the potted plants along the left wall
   "9": { pos: new THREE.Vector3(-24, 16, -30), target: new THREE.Vector3(0, 2.5, -11) }, // the wide outside view — Frank's photo angle
   "0": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // Frank's wide 3/4 — he placed it by eye (2026-12-31)
+  // REVIEW SET (Frank 2027-01-01: "quality camera angles for review… for ur
+  // seepixels lane") — fixed verification frames, hash-only (#10-12)
+  "10": { pos: new THREE.Vector3(-16, -1.5, -22), target: new THREE.Vector3(-7.3, -3.8, -13.6) },   // fall hero: whole drop, lip to pool
+  "11": { pos: new THREE.Vector3(-9.2, -6.8, -18.2), target: new THREE.Vector3(-7, -8.4, -14.6) },  // pool impact: foam ring + wet rock
+  "12": { pos: new THREE.Vector3(-64.46, 4.01, -9.53), target: new THREE.Vector3(-0.04, 2.02, -10.29) }, // lake profile — Frank's pose, verbatim
 };
 let desired: View | null = null;
 
