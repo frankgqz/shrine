@@ -134,23 +134,14 @@ scene.add(slotGrid);
 
 interface View { pos: THREE.Vector3; target: THREE.Vector3 }
 const views: Record<string, View> = {
-  "1": { pos: new THREE.Vector3(0, 6.2, 11), target: new THREE.Vector3(0, 3, -13) },   // front on, facing out
-  "2": { pos: new THREE.Vector3(11, 8, 12), target: new THREE.Vector3(0, 2.6, -7) },   // from the right
-  "3": { pos: new THREE.Vector3(8, 26, 11), target: new THREE.Vector3(0, 0, -6) },     // from the top
-  // outdoor inspection views (Frank 2026-12-30: "so the edits done to objects
-  // outside can be seen more clearly") — balcony deck, the fall, the trees
-  "4": { pos: new THREE.Vector3(4, 5, -18), target: new THREE.Vector3(0, 1, -11) },    // balcony deck from OUTSIDE the glass — garden, grass, fire
-  "5": { pos: new THREE.Vector3(-13.2, 2, -25), target: new THREE.Vector3(-7.5, -4, -13) }, // the cliff fall — Frank's bearing, closer in
-  "6": { pos: new THREE.Vector3(15, 5.5, -18), target: new THREE.Vector3(8, 3, -11.5) }, // the trees from outside (direct, no glass)
-  "7": { pos: new THREE.Vector3(-1, 3.5, -15), target: new THREE.Vector3(-7.5, 1.2, -9) }, // outside-in: the corner garden (rocks, moss, pots)
-  "8": { pos: new THREE.Vector3(0, 3.5, 3.5), target: new THREE.Vector3(-8, 1.2, -2) },   // indoor: the potted plants along the left wall
-  "9": { pos: new THREE.Vector3(-24, 16, -30), target: new THREE.Vector3(0, 2.5, -11) }, // the wide outside view — Frank's photo angle
-  "0": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // Frank's wide 3/4 — he placed it by eye (2026-12-31)
-  // REVIEW SET (Frank 2027-01-01: "quality camera angles for review… for ur
-  // seepixels lane") — fixed verification frames, hash-only (#10-12)
-  "10": { pos: new THREE.Vector3(-16, -1.5, -22), target: new THREE.Vector3(-7.3, -3.8, -13.6) },   // fall hero: whole drop, lip to pool
-  "11": { pos: new THREE.Vector3(-9.2, -6.8, -18.2), target: new THREE.Vector3(-7, -8.4, -14.6) },  // pool impact: foam ring + wet rock
-  "12": { pos: new THREE.Vector3(-64.46, 4.01, -9.53), target: new THREE.Vector3(-0.04, 2.02, -10.29) }, // lake profile — Frank's pose, verbatim
+  // WATERFALL REVIEW SET (Frank 2027-01-01: pruned 13 -> 6, renumbered 1-6;
+  // keys 1-6 cycle the set live). Old keys in comments.
+  "1": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // wide 3/4 (was 0) — Frank's eyes
+  "2": { pos: new THREE.Vector3(-24, 16, -30), target: new THREE.Vector3(0, 2.5, -11) },                   // wide outside (was 9)
+  "3": { pos: new THREE.Vector3(-16, -1.5, -22), target: new THREE.Vector3(-7.3, -3.8, -13.6) },           // fall hero: lip to pool (was 10)
+  "4": { pos: new THREE.Vector3(-13.2, 2, -25), target: new THREE.Vector3(-7.5, -4, -13) },                 // fall close, Frank's bearing (was 5)
+  "5": { pos: new THREE.Vector3(-9.2, -6.8, -18.2), target: new THREE.Vector3(-7, -8.4, -14.6) },           // pool impact (was 11)
+  "6": { pos: new THREE.Vector3(-64.46, 4.01, -9.53), target: new THREE.Vector3(-0.04, 2.02, -10.29) },     // lake profile (was 12) — Frank's pose
 };
 let desired: View | null = null;
 
