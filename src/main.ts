@@ -136,7 +136,7 @@ interface View { pos: THREE.Vector3; target: THREE.Vector3 }
 const views: Record<string, View> = {
   // WATERFALL REVIEW SET v2 (Frank 2027-01-01, three poses are his own
   // readouts verbatim; 3 retargeted to the fall core, 4 re-aimed off the dirt)
-  "1": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // wide 3/4 — Frank's eyes
+  "1": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-5.8, 0.9, -15.01) },  // wide 3/4 — Frank's eyes, nudge: fall centered
   "2": { pos: new THREE.Vector3(-11.8, 8.0, -83.48), target: new THREE.Vector3(-7.95, 0.22, -8.8) },       // direct front — Frank's pose
   "3": { pos: new THREE.Vector3(15.22, 14.01, -56.74), target: new THREE.Vector3(-7.4, -1.5, -13.2) },     // front other side — Frank's pose, aim lifted to the fall
   "4": { pos: new THREE.Vector3(-8.6, -1.6, -18.6), target: new THREE.Vector3(-7.5, -5.0, -13.4) },        // fall close-up — INSIDE the channel (old pose looked through the left-wing rock)
