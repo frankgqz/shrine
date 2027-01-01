@@ -152,7 +152,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const gp = g.getAttribute("position");
     const s = bi * 2.13 + 1.7;
     // thin blocks displace less — the 2-wide wing spiked shard artifacts
-    const amp = Math.min(1, Math.min(cw, cd) / 10);
+    const amp = Math.min(1, Math.min(cw, cd) / 10) * (bi === 0 ? 1.45 : 1); // right mass: kill the box (Frank 2027-01-01)
     for (let i = 0; i < gp.count; i++) {
       const vx = gp.getX(i), vy = gp.getY(i), vz = gp.getZ(i);
       const n = amp * (Math.sin(vx * 0.31 + vy * 0.27 + s) * 0.24
@@ -213,6 +213,23 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // corner showed in close-ups) — same displaced treatment as the canyon walls
   addWall(17.5, 16, 3.25, -8.05, -18.82, Math.PI, 11.3);  // right mass front face
   addWall(2, 16, -11, -8.05, -18.82, Math.PI, 13.9);      // left wing front face
+  addWall(27, 16, 12.02, -8.05, -5.2, Math.PI / 2, 17.3); // right mass outer side
+  // rim scatter — half-sunk boulders + bushes breaking the mass's straight
+  // top edge and its 90-degree corner ("this 3d rectangular bit", Frank 2027-01-01)
+  for (let i = 0; i < 13; i++) {
+    const rimR = rock(0.32 + Math.random() * 0.55, "#8a8279");
+    if (i < 8) rimR.position.set(-5 + i * 2.05 + Math.random() * 0.8, -0.12, -18.05 - Math.random() * 0.6);
+    else rimR.position.set(11.15 + Math.random() * 0.5, -0.12, -17 + (i - 8) * 1.7 + Math.random() * 0.6);
+    rimR.rotation.set(Math.random() * 0.6, Math.random() * Math.PI, Math.random() * 0.6);
+    rimR.castShadow = true;
+    scene.add(rimR);
+  }
+  for (const [bx2, bz2] of [[11.6, -18.3], [11.2, -17.4], [11.5, -16.2]] as Array<[number, number]>) {
+    const bush = leafyBlob(0.5 + Math.random() * 0.35, new THREE.MeshStandardMaterial({ color: "#556434", map: leafTexture(), roughness: 1 }));
+    bush.scale.y = 0.65;
+    bush.position.set(bx2, 0.18, bz2);
+    scene.add(bush);
+  }
   addWall(24, 16, 0, -8.05, 8.42, 0, 15.1);                  // back face
   addWall(27, 16, 12.07, -8.05, -5.2, Math.PI / 2, 17.3);    // east face
   addWall(27, 16, -12.07, -8.05, -5.2, -Math.PI / 2, 19.1);  // west face
