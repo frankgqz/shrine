@@ -614,7 +614,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     const fa = (i / 11) * Math.PI * 2;
     const foam = new THREE.Mesh(new THREE.SphereGeometry(0.13 + Math.random() * 0.14, 7, 5), new THREE.MeshStandardMaterial({ color: "#dff2f7", roughness: 0.5, transparent: true, opacity: 0.7, emissive: "#bfe6f2", emissiveIntensity: 0.18 }));
     foam.scale.y = 0.42;
-    foam.position.set(-8.55 + Math.cos(fa) * (0.62 + Math.random() * 0.4), 0.36, -10.1 + Math.sin(fa) * 0.45);
+    foam.position.set(-8.55 + Math.cos(fa) * (0.62 + Math.random() * 0.4), 0.12, -10.1 + Math.sin(fa) * 0.45);
     foam.userData.bx = foam.position.x; foam.userData.bz = foam.position.z; foam.userData.ph = Math.random();
     scene.add(foam);
     (scene.userData.driftFoam ??= []).push(foam);
@@ -654,23 +654,26 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   scene.userData.shimmerTex = shimmerTex;
 
   const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.11, 20), new THREE.MeshStandardMaterial({ color: "#58b0dd", roughness: 0.12, transparent: true, opacity: 0.6, emissive: "#8fd0ee", emissiveIntensity: 0.3, emissiveMap: shimmerTex }));
-  pool.position.set(-8.55, 0.28, -9.9);
+  pool.position.set(-8.55, 0.04, -9.9);
   scene.add(pool);
   (scene.userData.ripples ??= []).push({ mesh: pool, base: pool.geometry.attributes.position.array.slice(0) as Float32Array, amp: 0.035, freq: 2.4, speed: 1.6 });
   // ---- THE CLIFF FALL — through the waterfall cut to the plunge pool ----
   // (the parked "flowing water v2": draped displaced sheet + scrolling texture)
   const cliffFallTex = fallTexture();
-  const fallGeo = new THREE.PlaneGeometry(3.2, 9.2, 12, 22);
+  const fallGeo = new THREE.PlaneGeometry(4.2, 9.2, 16, 22);
   const fPos = fallGeo.getAttribute("position");
   for (let i = 0; i < fPos.count; i++) {
     const px3 = fPos.getX(i), py3 = fPos.getY(i);
     // wider at the bottom (erosion fan), narrower at the lip; the x-wobble
     // braids the sheet into strands and feathers the edges (Frank 2026-12-31)
     const t3 = (py3 + 4.6) / 9.2;
-    const edge = Math.abs(px3) / 1.6;
+    const edge = Math.abs(px3) / 2.1;
     const braid = Math.sin(py3 * 0.85 + px3 * 1.7) * 0.34 + Math.sin(py3 * 1.9 + 2.1) * 0.16;
-    fPos.setX(i, px3 * (1.22 - 0.5 * t3) * (1 - edge * 0.16) + braid * (0.35 + 0.65 * (1 - edge)));
-    fPos.setZ(i, Math.sin(px3 * 2.3 + py3 * 0.5) * 0.3 + Math.cos(py3 * 1.5) * 0.26 + (Math.random() - 0.5) * 0.12);
+    fPos.setX(i, px3 * (1.05 - 0.25 * t3) * (1 - edge * 0.16) + braid * (0.35 + 0.65 * (1 - edge)));
+    // drape: the sheet hugs the cliff — top at the upper pool's lip, foot
+    // landing in the plunge pool (replaces the rigid 0.39 lean, Frank 2027-01-01)
+    const drape = -1.3 + 3.0 * t3;
+    fPos.setZ(i, Math.sin(px3 * 2.3 + py3 * 0.5) * 0.3 + Math.cos(py3 * 1.5) * 0.26 + (Math.random() - 0.5) * 0.12 + drape);
   }
   fallGeo.computeVertexNormals();
   const cliffFall = new THREE.Mesh(fallGeo, new THREE.MeshStandardMaterial({
@@ -680,7 +683,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }));
   cliffFall.position.set(-7.5, -3.85, -12.9);
   cliffFall.scale.set(1, 1.06, 1);
-  cliffFall.rotation.set(0.39, 0, 0.11); // top leans to the upper pool's lip
+  cliffFall.rotation.set(0, 0, 0.03); // vertical — the drape lives in the geometry now
   scene.add(cliffFall);
   (scene.userData.fallMaps ??= []).push(cliffFallTex);
   // second flow layer at a different speed — layered depth (Frank 2026-12-31)
@@ -695,6 +698,18 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   cliffFall2.rotation.copy(cliffFall.rotation);
   scene.add(cliffFall2);
   (scene.userData.fallMaps2 ??= []).push(cliffFallTex2);
+  // side braid peeling off the right edge — water over the right-wall slab
+  // ("the dirt can remove or be a proper fall", Frank 2027-01-01)
+  const cliffFallTex3 = fallTexture();
+  const cliffFall3 = new THREE.Mesh(fallGeo.clone(), new THREE.MeshStandardMaterial({
+    color: "#a6ddf0", map: cliffFallTex3, transparent: true, opacity: 0.45,
+    roughness: 0.15, emissive: "#3f93b8", emissiveIntensity: 0.2,
+    side: THREE.DoubleSide, depthWrite: false,
+  }));
+  cliffFall3.position.set(-6.15, -3.7, -12.55);
+  cliffFall3.scale.set(0.34, 1.02, 1);
+  scene.add(cliffFall3);
+  (scene.userData.fallMaps2 ??= []).push(cliffFallTex3);
   // foam at the plunge pool — where the fall lands
   for (let i = 0; i < 15; i++) {
     const pa2 = (i / 15) * Math.PI * 2;
@@ -775,7 +790,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   const wetLayer = new THREE.Mesh(new THREE.CircleGeometry(2.8, 18), new THREE.MeshStandardMaterial({ color: "#58b0dd", roughness: 0.1, transparent: true, opacity: 0.5, emissive: "#1f6f9e", emissiveIntensity: 0.15 }));
   wetLayer.rotation.x = -Math.PI / 2;
   wetLayer.scale.set(1, 0.62, 1);
-  wetLayer.position.set(-9.0, 0.12, -11.9);
+  wetLayer.position.set(-9.0, 0.02, -11.9);
   scene.add(wetLayer);
 
   // soil mixed in around the rock pile
