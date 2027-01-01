@@ -214,8 +214,8 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   // corner showed in close-ups) — same displaced treatment as the canyon walls
   addWall(17.5, 16, 3.25, -8.05, -18.82, Math.PI, 11.3);  // right mass front face
   addWall(2, 16, -11, -8.05, -18.82, Math.PI, 13.9);      // left wing front face
-  addWall(27, 16, 12.02, -8.05, -5.2, Math.PI / 2, 17.3); // right mass outer side
-  addWall(27, 16, -12.02, -8.05, -5.2, -Math.PI / 2, 19.7); // left wing outer side — reshape the dirt (Frank 2027-01-01)
+  // (outer-side relief lives with the back face below — one panel per face;
+  // the near-coincident duplicates here z-fought into pale flakes, 2027-01-01)
   // rim scatter — half-sunk boulders + bushes breaking the mass's straight
   // top edge and its 90-degree corner ("this 3d rectangular bit", Frank 2027-01-01)
   for (let i = 0; i < 13; i++) {
@@ -298,12 +298,12 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   for (let i = 0; i < 10; i++) {
     const along = i / 10;
-    const rt = rock(along < 0.5 ? 0.14 + Math.random() * 0.22 : 0.1 + Math.random() * 0.16, "#8a8279", "slab");
+    const rt = rock(along < 0.5 ? 0.14 + Math.random() * 0.22 : 0.1 + Math.random() * 0.16, "#7b6b58", "slab");
     if (along < 0.6) {
-      rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.86 - Math.random() * 0.12);
+      rt.position.set(-11.5 + along * 24, -0.15 - Math.random() * 1.6, -18.74 + Math.random() * 0.08);
       rt.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.35);
     } else {
-      rt.position.set(12.02 + Math.random() * 0.12, -0.2 - Math.random() * 3.2, -18 + (along - 0.6) * 22);
+      rt.position.set(11.98 + Math.random() * 0.08, -0.2 - Math.random() * 3.2, -18 + (along - 0.6) * 22);
       rt.rotation.set((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, Math.PI / 2 + (Math.random() - 0.5) * 0.35);
     }
     rt.castShadow = true;
