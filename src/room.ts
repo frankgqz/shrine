@@ -688,7 +688,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   shimmerTex.repeat.set(1.6, 1.6);
   scene.userData.shimmerTex = shimmerTex;
 
-  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.11, 20), new THREE.MeshStandardMaterial({ color: "#58b0dd", roughness: 0.12, transparent: true, opacity: 0.6, emissive: "#8fd0ee", emissiveIntensity: 0.3, emissiveMap: shimmerTex }));
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.11, 20), new THREE.MeshStandardMaterial({ color: "#43a98e", roughness: 0.12, transparent: true, opacity: 0.6, emissive: "#2a8570", emissiveIntensity: 0.3, emissiveMap: shimmerTex }));
   pool.position.set(-8.55, 0.04, -9.9);
   scene.add(pool);
   (scene.userData.ripples ??= []).push({ mesh: pool, base: pool.geometry.attributes.position.array.slice(0) as Float32Array, amp: 0.035, freq: 2.4, speed: 1.6 });
@@ -856,14 +856,14 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
 
   // tiny CATCHMENTS between the rocks — where the water trickles down to
   for (const [cx, cy, cz, cr] of [[-8.55, 2.56, -9.9, 0.48], [-9.45, 1.76, -10.05, 0.38], [-8.32, 4.49, -9.72, 0.34]] as Array<[number, number, number, number]>) {
-    const pocket = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, 0.08, 14), new THREE.MeshStandardMaterial({ color: "#58b0dd", roughness: 0.12, transparent: true, opacity: 0.6, emissive: "#8fd0ee", emissiveIntensity: 0.3, emissiveMap: shimmerTex }));
+    const pocket = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, 0.08, 14), new THREE.MeshStandardMaterial({ color: "#43a98e", roughness: 0.12, transparent: true, opacity: 0.6, emissive: "#2a8570", emissiveIntensity: 0.3, emissiveMap: shimmerTex }));
     pocket.position.set(cx, cy, cz);
     scene.add(pocket);
     (scene.userData.ripples ??= []).push({ mesh: pocket, base: pocket.geometry.attributes.position.array.slice(0) as Float32Array, amp: 0.018, freq: 3.2, speed: 1.9 });
   }
 
   // a thin blue water layer where the rocks meet the soil (far 9 toward the corner)
-  const wetLayer = new THREE.Mesh(new THREE.CircleGeometry(2.8, 18), new THREE.MeshStandardMaterial({ color: "#58b0dd", roughness: 0.1, transparent: true, opacity: 0.5, emissive: "#1f6f9e", emissiveIntensity: 0.15 }));
+  const wetLayer = new THREE.Mesh(new THREE.CircleGeometry(2.8, 18), new THREE.MeshStandardMaterial({ color: "#43a98e", roughness: 0.1, transparent: true, opacity: 0.5, emissive: "#1f6f5e", emissiveIntensity: 0.15 }));
   wetLayer.rotation.x = -Math.PI / 2;
   wetLayer.scale.set(1, 0.62, 1);
   wetLayer.position.set(-9.0, 0.02, -11.9);
@@ -885,7 +885,7 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   const pitDark = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.08, 16), new THREE.MeshStandardMaterial({ color: "#241a10", roughness: 1 }));
   pitDark.position.set(-9.75, -0.42, -13.15);
   scene.add(pitDark);
-  const pitWater = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.06, 14), new THREE.MeshStandardMaterial({ color: "#3a5a66", roughness: 0.15, transparent: true, opacity: 0.75, emissive: "#8fd0ee", emissiveIntensity: 0.22, emissiveMap: shimmerTex }));
+  const pitWater = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.06, 14), new THREE.MeshStandardMaterial({ color: "#2f6b5c", roughness: 0.15, transparent: true, opacity: 0.75, emissive: "#8fd0ee", emissiveIntensity: 0.22, emissiveMap: shimmerTex }));
   pitWater.position.set(-9.75, -0.3, -13.15);
   scene.add(pitWater);
   for (const [mz, mr] of [[-0.95, 0.42], [0.85, 0.38], [0.25, 0.34]] as Array<[number, number]>) {

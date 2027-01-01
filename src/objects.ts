@@ -1028,7 +1028,7 @@ export function buildObjects(scene: THREE.Scene): SceneObjects {
   // ============ WATERFALL plunge pool (slot 9) ============
   const plungePool = new THREE.Mesh(
     new THREE.CylinderGeometry(2.4, 2.8, 0.25, 16),
-    new THREE.MeshStandardMaterial({ color: "#79cbe8", roughness: 0.15, transparent: true, opacity: 0.85, emissive: "#2f7fa0", emissiveIntensity: 0.3, emissiveMap: (scene.userData.shimmerTex as THREE.Texture) ?? null })
+    new THREE.MeshStandardMaterial({ color: "#3f9e85", roughness: 0.15, transparent: true, opacity: 0.85, emissive: "#1f7a63", emissiveIntensity: 0.3, emissiveMap: (scene.userData.shimmerTex as THREE.Texture) ?? null })
   );
   plungePool.position.set(-7, -8.6, -14.6);
   scene.add(tag(plungePool, "water", "the plunge pool — where the fall lands"));
