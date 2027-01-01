@@ -734,6 +734,47 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
   }
   scene.userData.mistMotes = mistMotes;
 
+  // ---- Phase 2: strata LEDGES jutting into the canyon channel — the fall
+  // is framed by ledges instead of loose pebbles (Frank 2027-01-01 ref photo)
+  const ledgeMat = new THREE.MeshStandardMaterial({ color: "#6b6259", map: cliffFaceTexture(), roughness: 1 });
+  const ledgeSpec: Array<[number, number, number, number, number, number]> = [
+    // [x, y, z, w, depth, rotY] — left wall juts +x, right wall juts -x
+    [-9.15, -1.6, -12.4, 1.9, 1.1, 0.18],
+    [-6.35, -3.1, -13.6, 1.7, 1.0, -0.22],
+    [-9.25, -4.8, -15.1, 1.5, 0.9, 0.12],
+    [-6.55, -6.2, -14.2, 1.8, 1.0, -0.16],
+    [-9.05, -7.4, -13.2, 1.4, 0.8, 0.22],
+    [-6.45, -1.9, -16.2, 1.6, 0.9, -0.12],
+  ];
+  for (const [lx, ly, lz, lw, ld, lr] of ledgeSpec) {
+    const led = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.28, ld), ledgeMat);
+    led.position.set(lx, ly, lz);
+    led.rotation.set((Math.random() - 0.5) * 0.12, lr, (Math.random() - 0.5) * 0.1);
+    led.castShadow = true;
+    led.receiveShadow = true;
+    scene.add(led);
+    // mossy cap on each ledge — heavy green per Frank's call
+    const cap = leafyBlob(0.32 + Math.random() * 0.22, new THREE.MeshStandardMaterial({ color: "#4c6b34", map: leafTexture(), roughness: 1 }));
+    cap.position.set(lx, ly + 0.2, lz);
+    scene.add(cap);
+  }
+  // hanging tufts over the channel lip (decently heavy greenery)
+  for (let i = 0; i < 8; i++) {
+    const hang = leafyBlob(0.22 + Math.random() * 0.18, new THREE.MeshStandardMaterial({ color: i % 2 ? "#4c6b34" : "#5d7a3a", map: leafTexture(), roughness: 1 }));
+    const side = i % 2 ? -6.0 - Math.random() * 0.6 : -9.5 + Math.random() * 0.6;
+    hang.position.set(side, -0.6 - Math.random() * 4.4, -11.4 - Math.random() * 5.2);
+    hang.scale.y = 1.5;
+    scene.add(hang);
+  }
+  // ---- anchor boulders half-sunk in the plunge pool (wet-dark tone) ----
+  for (const [ax, ay, az, ar] of [[-7.95, -8.35, -13.9, 0.72], [-6.15, -8.4, -15.15, 0.62], [-7.05, -8.28, -13.55, 0.55], [-7.6, -8.32, -15.6, 0.66]] as Array<[number, number, number, number]>) {
+    const anchor = rock(ar, "#5f574e");
+    anchor.position.set(ax, ay, az);
+    anchor.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3);
+    anchor.castShadow = true;
+    scene.add(anchor);
+  }
+
   // more moss and shrubs around the climb
   for (let i = 0; i < 10; i++) {
     const moss2 = leafyBlob(0.35 + Math.random() * 0.5, new THREE.MeshStandardMaterial({ color: i % 2 ? "#5e6b3c" : "#556434", map: leafTexture(), roughness: 1 }));
