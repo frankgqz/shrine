@@ -134,14 +134,14 @@ scene.add(slotGrid);
 
 interface View { pos: THREE.Vector3; target: THREE.Vector3 }
 const views: Record<string, View> = {
-  // WATERFALL REVIEW SET (Frank 2027-01-01: pruned 13 -> 6, renumbered 1-6;
-  // keys 1-6 cycle the set live). Old keys in comments.
-  "1": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // wide 3/4 (was 0) — Frank's eyes
-  "2": { pos: new THREE.Vector3(-24, 16, -30), target: new THREE.Vector3(0, 2.5, -11) },                   // wide outside (was 9)
-  "3": { pos: new THREE.Vector3(-16, -1.5, -22), target: new THREE.Vector3(-7.3, -3.8, -13.6) },           // fall hero: lip to pool (was 10)
-  "4": { pos: new THREE.Vector3(-13.2, 2, -25), target: new THREE.Vector3(-7.5, -4, -13) },                 // fall close, Frank's bearing (was 5)
-  "5": { pos: new THREE.Vector3(-9.2, -6.8, -18.2), target: new THREE.Vector3(-7, -8.4, -14.6) },           // pool impact (was 11)
-  "6": { pos: new THREE.Vector3(-64.46, 4.01, -9.53), target: new THREE.Vector3(-0.04, 2.02, -10.29) },     // lake profile (was 12) — Frank's pose
+  // WATERFALL REVIEW SET v2 (Frank 2027-01-01, three poses are his own
+  // readouts verbatim; 3 retargeted to the fall core, 4 re-aimed off the dirt)
+  "1": { pos: new THREE.Vector3(-22.66, 19.91, -53.79), target: new THREE.Vector3(-4.02, 0.08, -15.01) }, // wide 3/4 — Frank's eyes
+  "2": { pos: new THREE.Vector3(-11.8, 8.0, -83.48), target: new THREE.Vector3(-7.95, 0.22, -8.8) },       // direct front — Frank's pose
+  "3": { pos: new THREE.Vector3(15.22, 14.01, -56.74), target: new THREE.Vector3(-7.4, -1.5, -13.2) },     // front other side — Frank's pose, aim lifted to the fall
+  "4": { pos: new THREE.Vector3(-13.5, -1.5, -20.5), target: new THREE.Vector3(-7.4, -4.5, -13.5) },       // fall close-up (was on dirt)
+  "5": { pos: new THREE.Vector3(-6.46, 47.43, -16.37), target: new THREE.Vector3(-6.46, 0.07, -15.51) },   // top-down — Frank's pose
+  "6": { pos: new THREE.Vector3(-64.46, 4.01, -9.53), target: new THREE.Vector3(-0.04, 2.02, -10.29) },    // lake profile — Frank's pose
 };
 let desired: View | null = null;
 
