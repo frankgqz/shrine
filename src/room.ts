@@ -230,6 +230,24 @@ export function buildRoom(scene: THREE.Scene): THREE.Mesh {
     bush.position.set(bx2, 0.18, bz2);
     scene.add(bush);
   }
+  // FACE CHIPS — slabs half-sunk into the outer faces ("still boxy" fix,
+  // Frank's frame 2027-01-01): break the flat plane with embedded stone
+  for (let i = 0; i < 10; i++) {
+    const chip = rock(0.55 + Math.random() * 0.75, "#8a8279", "slab");
+    chip.position.set(-4.8 + Math.random() * 15.6, -1.1 - Math.random() * 12.8, -18.62);
+    chip.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.35);
+    chip.castShadow = true;
+    chip.receiveShadow = true;
+    scene.add(chip);
+  }
+  for (let i = 0; i < 7; i++) {
+    const chip2 = rock(0.55 + Math.random() * 0.75, "#8a8279", "slab");
+    chip2.position.set(11.92, -1.1 - Math.random() * 12.8, -16.5 + Math.random() * 18);
+    chip2.rotation.set((Math.random() - 0.5) * 0.35, Math.PI / 2 + (Math.random() - 0.5) * 0.5, Math.PI / 2 + (Math.random() - 0.5) * 0.35);
+    chip2.castShadow = true;
+    chip2.receiveShadow = true;
+    scene.add(chip2);
+  }
   addWall(24, 16, 0, -8.05, 8.42, 0, 15.1);                  // back face
   addWall(27, 16, 12.07, -8.05, -5.2, Math.PI / 2, 17.3);    // east face
   addWall(27, 16, -12.07, -8.05, -5.2, -Math.PI / 2, 19.1);  // west face

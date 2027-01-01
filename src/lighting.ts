@@ -9,7 +9,7 @@ export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; 
   const sun = new THREE.DirectionalLight("#ffe8c4", 2.6);
   sun.position.set(26, 34, -40);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(4096, 4096);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 130;
   sun.shadow.camera.left = -32;
@@ -17,7 +17,7 @@ export function buildLights(scene: THREE.Scene): { sun: THREE.DirectionalLight; 
   sun.shadow.camera.top = 32;
   sun.shadow.camera.bottom = -32;
   sun.shadow.bias = -0.0001;
-  sun.shadow.normalBias = 0.02;
+  sun.shadow.normalBias = 0.05;
   scene.add(sun);
 
   // the visible sun — a soft disc low over the lake

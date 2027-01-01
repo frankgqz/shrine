@@ -136,16 +136,16 @@ export function cliffFaceTexture(): THREE.CanvasTexture {
     for (let x = 256; x >= 0; x -= 16) ctx.lineTo(x, y + h + Math.sin(x * 0.04 + rnd() * 6) * 4);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "rgba(60,48,38,0.18)";
+    ctx.strokeStyle = "rgba(60,48,38,0.28)";
     ctx.lineWidth = 1.5;
     ctx.stroke(); // layer boundary — sediment seam, not smooth mud
     y += h;
   }
-  // vertical erosion streaks
-  for (let i = 0; i < 26; i++) {
+  // vertical erosion streaks (kept faint — strata leads, not wood grain)
+  for (let i = 0; i < 12; i++) {
     const x = rnd() * 256;
     const y0 = rnd() * 180;
-    ctx.strokeStyle = rnd() > 0.5 ? "rgba(70,58,46,0.09)" : "rgba(255,246,230,0.07)";
+    ctx.strokeStyle = rnd() > 0.5 ? "rgba(70,58,46,0.05)" : "rgba(255,246,230,0.035)";
     ctx.lineWidth = 1 + rnd() * 2;
     ctx.beginPath();
     ctx.moveTo(x, y0);
